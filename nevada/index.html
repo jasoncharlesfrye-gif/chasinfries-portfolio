@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nevada Politics — chasinfries.com</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Fraunces:ital,opsz,wght@0,9..144,200;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --surface: #111113;
+    --surface2: #18181c;
+    --border: #2a2a30;
+    --accent: #00CDDB;
+    --gold: #F0C230;
+    --dem: #3a7bd5;
+    --rep: #d94f3d;
+    --ind: #7c5cbf;
+    --text: #f0f0ee;
+    --muted: #6b6b72;
+    --danger: #ff6b6b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 3rem;
+    background: rgba(10,10,11,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; align-items: center; }
+  .nav-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-badge {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 0.2rem 0.5rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 9rem 3rem 5rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'NV';
+    position: absolute;
+    right: -2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22rem;
+    color: var(--border);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+  .hero-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 7vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-desc {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 200;
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 50ch;
+    line-height: 1.9;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 3rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 0.25rem; }
+  .meta-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .meta-value { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.1em; color: var(--text); }
+
+  /* REFRESH BAR */
+  .refresh-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .refresh-bar-left { display: flex; align-items: center; gap: 1.5rem; }
+  .data-freshness { display: flex; align-items: center; gap: 0.5rem; }
+  .freshness-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #28c840;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+  .refresh-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .refresh-btn:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .refresh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* NAV TABS */
+  .tab-nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 3rem;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* SECTIONS */
+  .section { display: none; padding: 3rem; max-width: 1200px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+  .section-count {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* LOADING */
+  .loading-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5rem;
+    gap: 1rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .loading-spinner {
+    width: 24px; height: 24px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* POLITICIAN CARDS */
+  .politicians-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .pol-card {
+    background: var(--surface);
+    padding: 1.75rem;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .pol-card:hover { background: var(--surface2); }
+  .pol-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    transition: height 0.3s;
+  }
+  .pol-card:hover::before { height: 100%; }
+  .pol-card.dem::before { background: var(--dem); }
+  .pol-card.rep::before { background: var(--rep); }
+  .pol-card.ind::before { background: var(--ind); }
+
+  .pol-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .pol-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .pol-party {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+  .pol-party.dem { background: rgba(58,123,213,0.15); color: #6aa3f5; border: 1px solid rgba(58,123,213,0.3); }
+  .pol-party.rep { background: rgba(217,79,61,0.15); color: #f57c6a; border: 1px solid rgba(217,79,61,0.3); }
+  .pol-party.ind { background: rgba(124,92,191,0.15); color: #a98ee8; border: 1px solid rgba(124,92,191,0.3); }
+
+  .pol-role { font-size: 0.7rem; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .pol-bio { font-size: 0.78rem; color: #b0b0ae; line-height: 1.8; margin-bottom: 1.25rem; }
+
+  .pol-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .pol-stat { background: var(--bg); padding: 0.6rem 0.75rem; border: 1px solid var(--border); }
+  .pol-stat-label { font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .pol-stat-value { font-size: 0.82rem; color: var(--text); }
+  .pol-stat-value.money { color: var(--gold); }
+
+  .pol-funding { margin-bottom: 1rem; }
+  .pol-funding-label { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+  .funding-bar-wrap { position: relative; height: 6px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 0.3rem; }
+  .funding-bar-fill {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    background: var(--accent);
+    transition: width 1s ease;
+  }
+  .funding-bar-fill.dem { background: var(--dem); }
+  .funding-bar-fill.rep { background: var(--rep); }
+  .funding-source-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+  .funding-source {
+    font-size: 0.6rem;
+    padding: 0.15rem 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .pol-links { display: flex; gap: 0.5rem; }
+  .pol-link {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .pol-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ELECTIONS TABLE */
+  .elections-grid { display: flex; flex-direction: column; gap: 2rem; }
+  .election-race {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .race-header {
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface2);
+  }
+  .race-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.05em; }
+  .race-date { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+  .race-candidates { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: var(--border); }
+  .candidate-card { background: var(--surface); padding: 1.25rem 1.5rem; }
+  .candidate-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+  .candidate-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.75rem; }
+  .candidate-raised { font-size: 0.75rem; color: var(--gold); }
+
+  /* STATE OFFICIALS */
+  .officials-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .official-row {
+    background: var(--surface);
+    padding: 1.25rem 1.75rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.5fr;
+    gap: 1rem;
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .official-row:hover { background: var(--surface2); }
+  .official-row-header {
+    background: var(--surface2);
+    padding: 0.6rem 1.75rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.5fr;
+    gap: 1rem;
+  }
+  .col-label { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .official-name-cell { display: flex; flex-direction: column; gap: 0.2rem; }
+  .official-name { font-size: 0.9rem; font-weight: 400; color: var(--text); }
+  .official-office { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.05em; }
+  .official-since { font-size: 0.78rem; color: var(--muted); }
+  .official-raised { font-size: 0.78rem; color: var(--gold); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    padding: 4rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    border: 1px dashed var(--border);
+  }
+
+  /* ERROR MSG */
+  .error-banner {
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.3);
+    color: var(--danger);
+    padding: 1rem 1.5rem;
+    font-size: 0.78rem;
+    margin-bottom: 2rem;
+    display: none;
+  }
+  .error-banner.visible { display: block; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-top: 4rem;
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .hero::before { font-size: 14rem; opacity: 0.5; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 3rem; overflow: hidden; }
+    .hero::before { display: none; }
+    .refresh-bar { padding: 0.75rem 1.5rem; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    .refresh-bar-left { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .tab-nav { padding: 0 1rem; }
+    .section { padding: 2rem 1.5rem; }
+    .politicians-grid { grid-template-columns: 1fr; }
+    .official-row, .official-row-header { grid-template-columns: 1fr 1fr; }
+    .hero-meta { flex-wrap: wrap; gap: 1.5rem; }
+    footer { flex-direction: column; gap: 0.5rem; }
+  }
+
+  /* DONOR BREAKDOWN */
+  .donor-toggle {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+  }
+  .donor-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .donor-toggle.loading { color: var(--accent); border-color: var(--accent); }
+  .donor-panel {
+    display: none;
+    margin-top: 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 1.25rem;
+    animation: fadeUp 0.3s forwards;
+  }
+  .donor-panel.open { display: block; }
+  .donor-section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+    margin-top: 1rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .donor-section-label:first-child { margin-top: 0; }
+  .breakdown-bars { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .breakdown-row { display: flex; align-items: center; gap: 0.75rem; font-size: 0.72rem; }
+  .breakdown-label { width: 90px; color: var(--muted); flex-shrink: 0; }
+  .breakdown-bar-wrap { flex: 1; height: 8px; background: var(--surface2); border: 1px solid var(--border); position: relative; }
+  .breakdown-bar-inner { position: absolute; top: 0; left: 0; bottom: 0; transition: width 0.8s ease; }
+  .breakdown-pct { width: 35px; text-align: right; color: var(--text); flex-shrink: 0; }
+  .breakdown-amt { width: 60px; text-align: right; color: var(--gold); font-size: 0.68rem; flex-shrink: 0; }
+  .donor-list { display: flex; flex-direction: column; gap: 0.4rem; }
+  .donor-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    align-items: start;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.72rem;
+  }
+  .donor-row:last-child { border-bottom: none; }
+  .donor-name { color: var(--text); }
+  .donor-employer { color: var(--muted); font-size: 0.65rem; margin-top: 0.1rem; }
+  .donor-amount { color: var(--gold); text-align: right; white-space: nowrap; }
+  .donor-error { color: var(--danger); font-size: 0.75rem; padding: 0.5rem; }
+  .employer-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; margin-bottom: 0.35rem; }
+  .employer-name { color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .employer-bar-wrap { width: 80px; height: 6px; background: var(--surface2); border: 1px solid var(--border); position: relative; }
+  .employer-bar-inner { position: absolute; top: 0; left: 0; bottom: 0; background: var(--accent2); }
+  .employer-amount { color: var(--gold); font-size: 0.65rem; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">[ JF ]</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="nevada.html" style="color:var(--text);">NV Politics</a>
+    <span class="nav-badge">Live Data</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">// chasinfries.com — Data Intelligence</div>
+  <h1 class="hero-title">Nevada<br><span>Politics</span><br>Tracker</h1>
+  <p class="hero-desc">
+    Real-time data on Nevada's elected officials, campaign funding, party affiliations, and upcoming elections — refreshed daily from FEC and federal sources, weekly via AI intelligence.
+  </p>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label">Data Sources</span>
+      <span class="meta-value">FEC + AI</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Federal Refresh</span>
+      <span class="meta-value">Daily</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">State Refresh</span>
+      <span class="meta-value">Weekly</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Next Election</span>
+      <span class="meta-value" id="nextElection">Nov 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- REFRESH BAR -->
+<div class="refresh-bar">
+  <div class="refresh-bar-left">
+    <div class="data-freshness">
+      <div class="freshness-dot"></div>
+      <span id="lastUpdated">Loading data...</span>
+    </div>
+    <span id="dataSourceNote" style="opacity:0.5;"></span>
+  </div>
+  <div style="display:flex;gap:0.75rem;align-items:center;">
+    <button class="refresh-btn" id="refreshFecBtn" onclick="refreshFECData()">↻ Refresh Federal Data</button>
+    <button class="refresh-btn" id="refreshStateBtn" onclick="refreshStateData()" style="border-color:var(--gold);color:var(--gold);">✦ AI Refresh State Data</button>
+  </div>
+</div>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('federal')">Federal Officials</button>
+  <button class="tab-btn" onclick="showTab('state')">State Officials</button>
+  <button class="tab-btn" onclick="showTab('elections')">2026 Elections</button>
+  <button class="tab-btn" onclick="showTab('finance')">Campaign Finance</button>
+</div>
+
+<!-- FEDERAL OFFICIALS TAB -->
+<div class="section active" id="tab-federal">
+  <div class="section-header">
+    <h2 class="section-title">Federal Officials</h2>
+    <span class="section-count" id="federalCount">// loading</span>
+  </div>
+  <div class="error-banner" id="federalError"></div>
+  <div id="federalContent">
+    <div class="loading-wrap">
+      <div class="loading-spinner"></div>
+      <span>Loading federal data from FEC...</span>
+    </div>
+  </div>
+</div>
+
+<!-- STATE OFFICIALS TAB -->
+<div class="section" id="tab-state">
+  <div class="section-header">
+    <h2 class="section-title">State Officials</h2>
+    <span class="section-count" id="stateCount">// loading</span>
+  </div>
+  <div style="font-size:0.7rem;color:var(--muted);padding:0.75rem 1rem;background:var(--surface);border:1px solid var(--border);margin-bottom:1.5rem;line-height:1.8;">
+    <span style="color:var(--accent);">// Note:</span> Campaign finance for state officials is tracked by the Nevada Secretary of State Aurora system — not the FEC. No public API exists for this data. <a href="https://www.nvsos.gov/sos/licensing/campaign-finance" target="_blank" style="color:var(--accent);text-decoration:none;">View NV SOS campaign finance ↗</a>
+  </div>
+  <div class="error-banner" id="stateError"></div>
+  <div id="stateContent">
+    <div class="loading-wrap">
+      <div class="loading-spinner"></div>
+      <span>Loading state data...</span>
+    </div>
+  </div>
+</div>
+
+<!-- ELECTIONS TAB -->
+<div class="section" id="tab-elections">
+  <div class="section-header">
+    <h2 class="section-title">2026 Elections</h2>
+    <span class="section-count" id="electionsCount">// loading</span>
+  </div>
+  <div class="error-banner" id="electionsError"></div>
+  <div id="electionsContent">
+    <div class="loading-wrap">
+      <div class="loading-spinner"></div>
+      <span>Loading election data...</span>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCE TAB -->
+<div class="section" id="tab-finance">
+  <div class="section-header">
+    <h2 class="section-title">Campaign Finance</h2>
+    <span class="section-count" id="financeCount">// 2025–2026 cycle</span>
+  </div>
+  <div class="error-banner" id="financeError"></div>
+  <div id="financeContent">
+    <div class="loading-wrap">
+      <div class="loading-spinner"></div>
+      <span>Loading campaign finance data from FEC...</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>Data sourced from FEC.gov, Congress.gov &amp; AI-assisted research. For informational purposes only.</div>
+  <div><a href="index.html">← Back to chasinfries.com</a></div>
+</footer>
+
+<script>
+const WORKER = 'https://claude-proxy.jasoncharlesfrye.workers.dev';
+const NV_WORKER = 'https://nevada-data.jasoncharlesfrye.workers.dev';
+
+// ── TAB NAVIGATION ──
+function showTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── PARTY HELPERS ──
+function partyClass(party) {
+  if (!party) return 'ind';
+  const p = party.toUpperCase();
+  if (p.includes('DEM') || p === 'D') return 'dem';
+  if (p.includes('REP') || p === 'R') return 'rep';
+  return 'ind';
+}
+function partyLabel(party) {
+  if (!party) return 'Independent';
+  const p = party.toUpperCase();
+  if (p.includes('DEM') || p === 'D') return 'Democrat';
+  if (p.includes('REP') || p === 'R') return 'Republican';
+  if (p.includes('LIB')) return 'Libertarian';
+  return party;
+}
+function formatMoney(n) {
+  if (!n && n !== 0) return 'N/A';
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(2) + 'M';
+  if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'K';
+  return '$' + n.toFixed(0);
+}
+
+// ── RENDER FEDERAL OFFICIALS ──
+function renderFederal(data) {
+  const container = document.getElementById('federalContent');
+  document.getElementById('federalCount').textContent = '// ' + data.length + ' officials';
+
+  if (!data.length) {
+    container.innerHTML = '<div class="empty-state">No federal officials found. Try refreshing.</div>';
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'politicians-grid';
+
+  data.forEach(p => {
+    const pc = partyClass(p.party);
+    const card = document.createElement('div');
+    card.className = 'pol-card ' + pc;
+    card.innerHTML = `
+      <div class="pol-header">
+        <div>
+          <div class="pol-name">${escHtml(p.name)}</div>
+          <div class="pol-role">${escHtml(p.office || '')}</div>
+        </div>
+        <span class="pol-party ${pc}">${partyLabel(p.party)}</span>
+      </div>
+      <div class="pol-bio">${escHtml(p.bio || 'Biography information loading...')}</div>
+      <div class="pol-stats">
+        <div class="pol-stat">
+          <div class="pol-stat-label">Term Since</div>
+          <div class="pol-stat-value">${escHtml(p.termStart || 'N/A')}</div>
+        </div>
+        <div class="pol-stat">
+          <div class="pol-stat-label">Term Ends</div>
+          <div class="pol-stat-value">${escHtml(p.termEnd || 'N/A')}</div>
+        </div>
+        <div class="pol-stat">
+          <div class="pol-stat-label">Total Raised</div>
+          <div class="pol-stat-value money">${formatMoney(p.totalRaised)}</div>
+        </div>
+        <div class="pol-stat">
+          <div class="pol-stat-label">Cash on Hand</div>
+          <div class="pol-stat-value money">${formatMoney(p.cashOnHand)}</div>
+        </div>
+      </div>
+      ${p.topDonors && p.topDonors.length ? `
+      <div class="pol-funding">
+        <div class="pol-funding-label">Top Funding Sources</div>
+        <div class="funding-source-list">
+          ${p.topDonors.map(d => `<span class="funding-source">${escHtml(d)}</span>`).join('')}
+        </div>
+      </div>` : ''}
+      <div class="pol-links">
+        ${p.fecId ? `<a class="pol-link" href="https://www.fec.gov/data/candidate/${escHtml(p.fecId)}/" target="_blank">FEC ↗</a>` : ''}
+        ${p.website ? `<a class="pol-link" href="${escHtml(p.website)}" target="_blank">Website ↗</a>` : ''}
+      </div>
+      ${p.fecId ? `
+      <button class="donor-toggle" onclick="toggleDonors('${p.fecId}', this)">
+        <span class="toggle-label">Funding Breakdown</span>
+        <span class="toggle-arrow">▼</span>
+      </button>
+      <div class="donor-panel" id="donors-${p.fecId}"></div>` : ''}`;
+    grid.appendChild(card);
+  });
+
+  container.innerHTML = '';
+  container.appendChild(grid);
+}
+
+// ── RENDER STATE OFFICIALS ──
+function renderState(data) {
+  const container = document.getElementById('stateContent');
+
+  // Guard against non-array response
+  if (!Array.isArray(data)) {
+    console.error('renderState: expected array, got', typeof data, data);
+    container.innerHTML = '<div class="empty-state">State data format error. Try clicking AI Refresh State Data again.</div>';
+    document.getElementById('stateCount').textContent = '// error';
+    return;
+  }
+
+  document.getElementById('stateCount').textContent = '// ' + data.length + ' officials';
+
+  if (!data.length) {
+    container.innerHTML = '<div class="empty-state">No state officials found. Click "AI Refresh State Data" to load.</div>';
+    return;
+  }
+
+  const wrap = document.createElement('div');
+
+  // Statewide executives
+  const statewide = data.filter(p => p.level === 'statewide');
+  const legislators = data.filter(p => p.level === 'legislative');
+
+  if (statewide.length) {
+    wrap.innerHTML += `<div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;">Statewide Executives</div>`;
+    const swGrid = document.createElement('div');
+    swGrid.className = 'politicians-grid';
+    swGrid.style.marginBottom = '2.5rem';
+    statewide.forEach(p => {
+      const pc = partyClass(p.party);
+      const card = document.createElement('div');
+      card.className = 'pol-card ' + pc;
+      card.innerHTML = `
+        <div class="pol-header">
+          <div>
+            <div class="pol-name">${escHtml(p.name)}</div>
+            <div class="pol-role">${escHtml(p.office || '')}</div>
+          </div>
+          <span class="pol-party ${pc}">${partyLabel(p.party)}</span>
+        </div>
+        <div class="pol-bio">${escHtml(p.bio || '')}</div>
+        <div class="pol-stats">
+          <div class="pol-stat">
+            <div class="pol-stat-label">In Office Since</div>
+            <div class="pol-stat-value">${escHtml(p.termStart || 'N/A')}</div>
+          </div>
+          <div class="pol-stat">
+            <div class="pol-stat-label">Term Ends</div>
+            <div class="pol-stat-value">${escHtml(p.termEnd || 'N/A')}</div>
+          </div>
+        </div>
+        ${p.background ? `<div style="font-size:0.72rem;color:#b0b0ae;line-height:1.8;margin-bottom:0.75rem;">${escHtml(p.background)}</div>` : ''}`;
+      swGrid.appendChild(card);
+    });
+    wrap.appendChild(swGrid);
+  }
+
+  if (legislators.length) {
+    const legLabel = document.createElement('div');
+    legLabel.style.cssText = 'font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;';
+    legLabel.textContent = 'State Legislature';
+    wrap.appendChild(legLabel);
+
+    const tbl = document.createElement('div');
+    tbl.className = 'officials-list';
+
+    const header = document.createElement('div');
+    header.className = 'official-row-header';
+    header.innerHTML = `
+      <div class="col-label">Name / Office</div>
+      <div class="col-label">Party</div>
+      <div class="col-label">District</div>
+      <div class="col-label">In Office Since</div>`;
+    tbl.appendChild(header);
+
+    legislators.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'official-row';
+      const pc = partyClass(p.party);
+      row.innerHTML = `
+        <div class="official-name-cell">
+          <span class="official-name">${escHtml(p.name)}</span>
+          <span class="official-office">${escHtml(p.office || '')}</span>
+        </div>
+        <span class="pol-party ${pc}" style="width:fit-content;">${partyLabel(p.party)}</span>
+        <span class="official-since">${escHtml(p.district || 'N/A')}</span>
+        <span class="official-since">${escHtml(p.termStart || 'N/A')}</span>`;
+      tbl.appendChild(row);
+    });
+    wrap.appendChild(tbl);
+  }
+
+  container.innerHTML = '';
+  container.appendChild(wrap);
+}
+
+// ── RENDER ELECTIONS ──
+function renderElections(data) {
+  const container = document.getElementById('electionsContent');
+  document.getElementById('electionsCount').textContent = '// ' + data.length + ' races';
+
+  if (!data.length) {
+    container.innerHTML = '<div class="empty-state">No election data found. Try refreshing.</div>';
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'elections-grid';
+
+  data.forEach(race => {
+    const el = document.createElement('div');
+    el.className = 'election-race';
+    el.innerHTML = `
+      <div class="race-header">
+        <div>
+          <div class="race-title">${escHtml(race.office)}</div>
+          <div style="font-size:0.65rem;color:var(--muted);margin-top:0.25rem;">${escHtml(race.notes || '')}</div>
+        </div>
+        <div class="race-date">${escHtml(race.electionDate || 'Nov 2026')}</div>
+      </div>
+      <div class="race-candidates">
+        ${(race.candidates || []).map(c => {
+          const pc = partyClass(c.party);
+          return `<div class="candidate-card">
+            <div class="candidate-name" style="color:var(--text)">${escHtml(c.name)}</div>
+            <div class="candidate-meta">
+              <span class="pol-party ${pc}" style="display:inline;">${partyLabel(c.party)}</span>
+              ${c.incumbent ? ' <span style="font-size:0.6rem;color:var(--accent);letter-spacing:0.1em;">INCUMBENT</span>' : ''}
+            </div>
+            ${c.totalRaised ? `<div class="candidate-raised">Raised: ${formatMoney(c.totalRaised)}</div>` : ''}
+            ${c.bio ? `<div style="font-size:0.72rem;color:var(--muted);margin-top:0.5rem;line-height:1.7;">${escHtml(c.bio)}</div>` : ''}
+            ${c.fecId ? `<a href="https://www.fec.gov/data/candidate/${escHtml(c.fecId)}/" target="_blank" class="pol-link" style="display:inline-block;margin-top:0.75rem;">FEC ↗</a>` : ''}
+          </div>`;
+        }).join('')}
+      </div>`;
+    grid.appendChild(el);
+  });
+
+  container.innerHTML = '';
+  container.appendChild(grid);
+}
+
+// ── RENDER FINANCE ──
+function renderFinance(data) {
+  const container = document.getElementById('financeContent');
+  document.getElementById('financeCount').textContent = '// 2025–2026 cycle — ' + data.length + ' candidates';
+
+  if (!data.length) {
+    container.innerHTML = '<div class="empty-state">No finance data found. Try refreshing.</div>';
+    return;
+  }
+
+  // Sort by total raised desc
+  data.sort((a,b) => (b.totalRaised||0) - (a.totalRaised||0));
+
+  const wrap = document.createElement('div');
+  const maxRaised = data[0]?.totalRaised || 1;
+
+  // Summary header
+  const total = data.reduce((s, c) => s + (c.totalRaised||0), 0);
+  wrap.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:2rem;">
+      <div style="background:var(--surface);padding:1.25rem 1.5rem;">
+        <div class="pol-stat-label">Total Raised (NV)</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--gold);margin-top:0.25rem;">${formatMoney(total)}</div>
+      </div>
+      <div style="background:var(--surface);padding:1.25rem 1.5rem;">
+        <div class="pol-stat-label">Active Candidates</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--text);margin-top:0.25rem;">${data.length}</div>
+      </div>
+      <div style="background:var(--surface);padding:1.25rem 1.5rem;">
+        <div class="pol-stat-label">Election Cycle</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--text);margin-top:0.25rem;">2025–26</div>
+      </div>
+    </div>`;
+
+  const list = document.createElement('div');
+  list.className = 'officials-list';
+
+  const header = document.createElement('div');
+  header.className = 'official-row-header';
+  header.style.gridTemplateColumns = '2fr 1fr 1fr 1fr';
+  header.innerHTML = `
+    <div class="col-label">Candidate</div>
+    <div class="col-label">Party</div>
+    <div class="col-label">Total Raised</div>
+    <div class="col-label">Cash on Hand</div>`;
+  list.appendChild(header);
+
+  data.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'official-row';
+    row.style.gridTemplateColumns = '2fr 1fr 1fr 1fr';
+    const pc = partyClass(c.party);
+    const pct = Math.min(100, ((c.totalRaised||0) / maxRaised) * 100);
+    row.innerHTML = `
+      <div class="official-name-cell">
+        <span class="official-name">${escHtml(c.name)}</span>
+        <span class="official-office">${escHtml(c.office || '')}</span>
+        <div class="funding-bar-wrap" style="margin-top:0.4rem;max-width:200px;">
+          <div class="funding-bar-fill ${pc}" style="width:${pct}%"></div>
+        </div>
+      </div>
+      <span class="pol-party ${pc}" style="width:fit-content;height:fit-content;">${partyLabel(c.party)}</span>
+      <span class="official-raised">${formatMoney(c.totalRaised)}</span>
+      <span class="official-raised">${formatMoney(c.cashOnHand)}</span>
+`;
+      // Add donor panel OUTSIDE the grid row as a full-width sibling
+      if (c.fecId) {
+        const finId = 'fin-' + c.fecId;
+        const donorWrap = document.createElement('div');
+        donorWrap.style.cssText = 'background:var(--surface);border-left:1px solid var(--border);border-right:1px solid var(--border);';
+        donorWrap.innerHTML = '<button class="donor-toggle" onclick="toggleDonors(\'' + c.fecId + '\', this, \'' + finId + '\')" style="width:100%;border-top:none;"><span class="toggle-label">Funding Breakdown</span><span class="toggle-arrow">\u25bc</span></button><div class="donor-panel" id="' + finId + '" style="padding:1.25rem;"></div>';
+        list.appendChild(donorWrap);
+      }
+    list.appendChild(row);
+  });
+
+  wrap.appendChild(list);
+  container.innerHTML = '';
+  container.appendChild(wrap);
+}
+
+// ── LOAD DATA FROM KV / API ──
+async function loadAllData() {
+  document.getElementById('lastUpdated').textContent = 'Fetching latest data...';
+  try {
+    const res = await fetch(NV_WORKER + '/data');
+    if (!res.ok) throw new Error('Worker returned ' + res.status);
+    const data = await res.json();
+
+    if (data.federal) renderFederal(data.federal);
+    if (data.state) renderState(data.state);
+    if (data.elections) renderElections(data.elections);
+    if (data.finance) renderFinance(data.finance);
+
+    const updated = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : 'recently';
+    document.getElementById('lastUpdated').textContent = 'Last updated: ' + updated;
+    document.getElementById('dataSourceNote').textContent = 'Federal: FEC API  •  State: AI-assisted';
+
+  } catch (err) {
+    console.error('Load error:', err);
+    // Fall back to loading FEC data directly
+    document.getElementById('lastUpdated').textContent = 'Loading from FEC directly...';
+    loadFECDirect();
+  }
+}
+
+async function loadFECDirect() {
+  const FEC_KEY = window.FEC_API_KEY || 'DEMO_KEY';
+
+  try {
+    // Load NV federal candidates for 2025-2026 cycle
+    const url = `https://api.open.fec.gov/v1/candidates/?state=NV&election_year=2026&per_page=50&api_key=${FEC_KEY}`;
+    const res = await fetch(url);
+    const json = await res.json();
+
+    if (!json.results) throw new Error('No results from FEC');
+
+    const candidates = json.results.map(c => ({
+      name: c.name,
+      party: c.party,
+      office: formatOffice(c.office, c.district, c.state),
+      fecId: c.candidate_id,
+      termStart: c.first_file_date ? c.first_file_date.slice(0,4) : null,
+      bio: c.party_full + (c.district ? ' — District ' + c.district : ''),
+      level: 'federal'
+    }));
+
+    // Separate into federal officials and elections
+    const senateRaces = candidates.filter(c => c.office?.includes('Senate'));
+    const houseRaces = candidates.filter(c => c.office?.includes('House') || c.office?.includes('Representative'));
+
+    renderFederal(candidates.slice(0, 10)); // show first 10 as current officials placeholder
+
+    // Build elections view
+    const races = buildRaces(senateRaces, houseRaces);
+    renderElections(races);
+
+    // Finance
+    renderFinance(candidates);
+
+    document.getElementById('lastUpdated').textContent = 'Loaded from FEC API — ' + new Date().toLocaleString();
+    document.getElementById('dataSourceNote').textContent = 'Note: Add FEC API key for full data. State officials require AI refresh.';
+
+  } catch(err) {
+    console.error('FEC direct error:', err);
+    showFallbackData();
+  }
+}
+
+function formatOffice(office, district, state) {
+  const map = { 'S': 'U.S. Senator', 'H': 'U.S. Representative', 'P': 'President' };
+  let o = map[office] || office || '';
+  if (district && district !== '00') o += ' — District ' + parseInt(district);
+  return o;
+}
+
+function buildRaces(senate, house) {
+  const races = [];
+  if (senate.length) {
+    races.push({
+      office: 'U.S. Senate — Nevada',
+      electionDate: 'Nov 4, 2026',
+      notes: 'General Election',
+      candidates: senate.map(c => ({...c, totalRaised: null}))
+    });
+  }
+  // Group house by district
+  const districts = {};
+  house.forEach(c => {
+    const d = c.office || 'District';
+    if (!districts[d]) districts[d] = [];
+    districts[d].push(c);
+  });
+  Object.entries(districts).forEach(([d, cands]) => {
+    races.push({
+      office: 'U.S. House — ' + d,
+      electionDate: 'Nov 4, 2026',
+      candidates: cands
+    });
+  });
+  return races;
+}
+
+// ── FALLBACK HARDCODED DATA ──
+// Shown when APIs are unavailable — seeded with known current NV officials
+function showFallbackData() {
+  const federal = [
+    {
+      name: 'Catherine Cortez Masto',
+      party: 'DEM',
+      office: 'U.S. Senator',
+      termStart: '2017',
+      termEnd: '2029',
+      bio: 'Nevada\'s first Latina U.S. Senator. Former Nevada Attorney General (2007–2015). Key committees: Banking, Finance, Energy.',
+      fecId: 'S6NV00194',
+      website: 'https://www.cortezmasto.senate.gov',
+      topDonors: ['EMILY\'s List', 'ActBlue', 'Communications Workers', 'Teachers Unions'],
+      totalRaised: 28400000,
+      cashOnHand: 4200000
+    },
+    {
+      name: 'Jacky Rosen',
+      party: 'DEM',
+      office: 'U.S. Senator',
+      termStart: '2019',
+      termEnd: '2025',
+      bio: 'Former computer programmer and synagogue president. Served in U.S. House (NV-3, 2017–2019). First-term Senator reelected in 2024.',
+      fecId: 'S8NV00195',
+      website: 'https://www.rosen.senate.gov',
+      topDonors: ['ActBlue', 'Reid Pac', 'Tech Industry', 'Healthcare Workers'],
+      totalRaised: 31200000,
+      cashOnHand: 3800000
+    },
+    {
+      name: 'Dina Titus',
+      party: 'DEM',
+      office: 'U.S. Representative — District 1',
+      termStart: '2013',
+      termEnd: '2027',
+      bio: 'Long-serving congresswoman representing Las Vegas. Former UNLV political science professor and NV Senate Majority Leader.',
+      fecId: 'H2NV01036',
+      website: 'https://titus.house.gov',
+      topDonors: ['ActBlue', 'Gaming Industry', 'Culinary Workers', 'AIPAC'],
+      totalRaised: 1800000,
+      cashOnHand: 950000
+    },
+    {
+      name: 'Mark Amodei',
+      party: 'REP',
+      office: 'U.S. Representative — District 2',
+      termStart: '2011',
+      termEnd: '2027',
+      bio: 'Longest-serving current Nevada congressman. Former NV State Senator. Attorney. Represents rural and northern Nevada.',
+      fecId: 'H2NV02016',
+      website: 'https://amodei.house.gov',
+      topDonors: ['Mining Industry', 'Agriculture', 'National Republican Committee', 'Construction'],
+      totalRaised: 2100000,
+      cashOnHand: 1200000
+    },
+    {
+      name: 'Susie Lee',
+      party: 'DEM',
+      office: 'U.S. Representative — District 3',
+      termStart: '2019',
+      termEnd: '2027',
+      bio: 'Businesswoman and nonprofit leader. Former CEO of Communities In Schools of Nevada. Represents Henderson and Las Vegas suburbs.',
+      fecId: 'H8NV03146',
+      website: 'https://susielee.house.gov',
+      topDonors: ['ActBlue', 'Education Sector', 'Real Estate', 'Healthcare PACs'],
+      totalRaised: 3400000,
+      cashOnHand: 1500000
+    },
+    {
+      name: 'Steven Horsford',
+      party: 'DEM',
+      office: 'U.S. Representative — District 4',
+      termStart: '2023',
+      termEnd: '2027',
+      bio: 'Democratic Caucus Chair. Former NV State Senator and Majority Leader. Represents North Las Vegas and rural Clark County.',
+      fecId: 'H2NV04014',
+      website: 'https://horsford.house.gov',
+      topDonors: ['ActBlue', 'Culinary Workers Local 226', 'SEIU', 'Congressional Black Caucus PAC'],
+      totalRaised: 4100000,
+      cashOnHand: 2200000
+    }
+  ];
+
+  const state = [
+    { name: 'Joe Lombardo', party: 'REP', office: 'Governor', level: 'statewide', termStart: '2023', termEnd: '2027', bio: 'Former Clark County Sheriff. First Republican governor since 1998. Supports tax relief and law enforcement funding.' },
+    { name: 'Stavros Anthony', party: 'REP', office: 'Lt. Governor', level: 'statewide', termStart: '2023', termEnd: '2027', bio: 'Former Las Vegas City Councilman and Metro Police officer.' },
+    { name: 'Zach Conine', party: 'DEM', office: 'State Treasurer', level: 'statewide', termStart: '2019', termEnd: '2027', bio: 'Re-elected in 2022. Manages Nevada\'s $6B+ investment portfolio.' },
+    { name: 'Ellen Fender', party: 'DEM', office: 'State Controller', level: 'statewide', termStart: '2023', termEnd: '2027', bio: 'CPA and former small business owner. Oversees state spending and audits.' },
+    { name: 'Aaron Ford', party: 'DEM', office: 'Attorney General', level: 'statewide', termStart: '2019', termEnd: '2027', bio: 'Former State Senate Majority Leader. Re-elected in 2022. Focus on consumer protection and criminal justice reform.' },
+    { name: 'Francisco Aguilar', party: 'DEM', office: 'Secretary of State', level: 'statewide', termStart: '2023', termEnd: '2027', bio: 'First Latino SOS in Nevada history. Former Nevada Assemblyman.' },
+  ];
+
+  const elections = [
+    {
+      office: 'U.S. Senate — Nevada',
+      electionDate: 'Nov 4, 2026',
+      notes: 'Senator Jacky Rosen\'s seat is not up in 2026. Catherine Cortez Masto\'s seat is up in 2028.',
+      candidates: [
+        { name: 'No Senate race', party: 'N/A', bio: 'Neither Nevada Senate seat is up for election in 2026.', incumbent: false }
+      ]
+    },
+    {
+      office: 'U.S. House — District 1 (Las Vegas)',
+      electionDate: 'Nov 3, 2026',
+      notes: 'Currently held by Rep. Dina Titus (D)',
+      candidates: [
+        { name: 'Dina Titus', party: 'DEM', incumbent: true, bio: 'Seeking re-election. Has held seat since 2013.' },
+        { name: 'TBD — Republican Challenger', party: 'REP', bio: 'Candidate filing period opens March 2026.' }
+      ]
+    },
+    {
+      office: 'U.S. House — District 2 (Northern NV)',
+      electionDate: 'Nov 3, 2026',
+      notes: 'Currently held by Rep. Mark Amodei (R)',
+      candidates: [
+        { name: 'Mark Amodei', party: 'REP', incumbent: true, bio: 'Longest-serving NV congressman. Seeking re-election.' },
+        { name: 'TBD — Democratic Challenger', party: 'DEM', bio: 'Candidate filing period opens March 2026.' }
+      ]
+    },
+    {
+      office: 'U.S. House — District 3 (Henderson)',
+      electionDate: 'Nov 3, 2026',
+      notes: 'Currently held by Rep. Susie Lee (D). Highly competitive swing district.',
+      candidates: [
+        { name: 'Susie Lee', party: 'DEM', incumbent: true, bio: 'Won 2024 by ~4 points. Considered a top Republican target.' },
+        { name: 'Drew Johnson', party: 'REP', bio: 'Journalist and policy analyst. Declared candidate for 2026.' }
+      ]
+    },
+    {
+      office: 'U.S. House — District 4 (North Las Vegas)',
+      electionDate: 'Nov 3, 2026',
+      notes: 'Currently held by Rep. Steven Horsford (D)',
+      candidates: [
+        { name: 'Steven Horsford', party: 'DEM', incumbent: true, bio: 'Democratic Caucus Chair. Won 2024 by 9 points.' },
+        { name: 'TBD — Republican Challenger', party: 'REP', bio: 'Candidate filing period opens March 2026.' }
+      ]
+    },
+    {
+      office: 'Nevada Governor',
+      electionDate: 'Nov 3, 2026',
+      notes: 'Governor Joe Lombardo (R) eligible for re-election. High-profile race.',
+      candidates: [
+        { name: 'Joe Lombardo', party: 'REP', incumbent: true, bio: 'Incumbent governor. Expected to seek re-election.' },
+        { name: 'Steven Horsford', party: 'DEM', bio: 'Rumored to be considering gubernatorial run.' },
+        { name: 'Aaron Ford', party: 'DEM', bio: 'Attorney General. Considered likely Democratic candidate.' }
+      ]
+    }
+  ];
+
+  renderFederal(federal);
+  renderState(state);
+  renderElections(elections);
+  renderFinance(federal.map(f => ({...f, office: f.office})));
+  document.getElementById('lastUpdated').textContent = 'Seeded data — last AI refresh pending. Click "AI Refresh State Data" to update.';
+  document.getElementById('dataSourceNote').textContent = 'Federal: FEC API  •  State: AI-assisted';
+}
+
+// ── REFRESH BUTTONS ──
+async function refreshFECData() {
+  const btn = document.getElementById('refreshFecBtn');
+  btn.disabled = true;
+  btn.textContent = '↻ Fetching...';
+  try {
+    await loadFECDirect();
+  } catch(e) {
+    console.error(e);
+  }
+  btn.disabled = false;
+  btn.textContent = '↻ Refresh Federal Data';
+}
+
+async function refreshStateData() {
+  const btn = document.getElementById('refreshStateBtn');
+  btn.disabled = true;
+  btn.textContent = '✦ AI Refreshing...';
+  document.getElementById('stateContent').innerHTML = '<div class="loading-wrap"><div class="loading-spinner"></div><span>AI researching current Nevada officials...</span></div>';
+
+  try {
+    const res = await fetch(WORKER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        system: `You are a political data researcher. Research current Nevada political officials and return structured JSON data. Be accurate and thorough. Return ONLY valid JSON, no markdown, no explanation.`,
+        messages: [{
+          role: 'user',
+          content: `Search for and return current Nevada state officials as of 2025-2026. Include: Governor, Lt. Governor, Attorney General, Secretary of State, State Treasurer, State Controller, and the top 10 Nevada State Senate and State Assembly members.
+
+Return ONLY a JSON array with this structure (no markdown, no extra text):
+[
+  {
+    "name": "Full Name",
+    "party": "DEM or REP",
+    "office": "Office title",
+    "level": "statewide or legislative",
+    "termStart": "Year",
+    "termEnd": "Year",
+    "district": "District number if legislative, else null",
+    "bio": "2-3 sentence bio"
+  }
+]`
+        }]
+      })
+    });
+
+    const data = await res.json();
+    if (!data.content || !Array.isArray(data.content)) throw new Error('Unexpected API response: ' + JSON.stringify(data).slice(0,100));
+    const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const jsonMatch = text.match(/\[[\s\S]*\]/);
+    if (!jsonMatch) throw new Error('No JSON found in response: ' + text.slice(0, 150));
+    const officials = JSON.parse(jsonMatch[0]);
+    document.getElementById('lastUpdated').textContent = 'State data refreshed via AI — ' + new Date().toLocaleString();
+
+  } catch(err) {
+    console.error('State refresh error:', err);
+    document.getElementById('stateError').textContent = 'AI refresh encountered an error: ' + err.message + '. Using cached data.';
+    document.getElementById('stateError').classList.add('visible');
+    // Fall back to seeded data
+    showFallbackData();
+  }
+
+  btn.disabled = false;
+  btn.textContent = '✦ AI Refresh State Data';
+}
+
+
+  // ── DONOR BREAKDOWN ──
+  // NV_WORKER already declared above
+  const donorCache = {};
+
+  function toggleDonors(fecId, btn, panelId) {
+    const pid = panelId || ('donors-' + fecId);
+    const panel = document.getElementById(pid);
+    if (!panel) return;
+    if (panel.classList.contains('open')) {
+      panel.classList.remove('open');
+      btn.querySelector('.toggle-arrow').textContent = '\u25bc';
+      return;
+    }
+    panel.classList.add('open');
+    btn.querySelector('.toggle-arrow').textContent = '\u25b2';
+    setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    if (donorCache[fecId]) { renderDonorPanel(pid, donorCache[fecId]); return; }
+    btn.classList.add('loading');
+    btn.querySelector('.toggle-label').textContent = 'Loading...';
+    const sp = document.getElementById(pid); if(sp) sp.innerHTML = '<div style="display:flex;align-items:center;gap:0.75rem;padding:1rem 0.5rem;"><div style="width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;"></div><span style="font-size:0.72rem;color:var(--muted);">Fetching FEC campaign finance data...</span></div>';
+    fetch(NV_WORKER + '/donors/' + fecId)
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) throw new Error(data.error);
+        donorCache[fecId] = data;
+        renderDonorPanel(pid, data);
+        btn.classList.remove('loading');
+        btn.querySelector('.toggle-label').textContent = 'Funding Breakdown';
+      })
+      .catch(err => {
+        const p2 = document.getElementById(pid);
+        if (p2) p2.innerHTML = '<div class="donor-error">Could not load donor data: ' + escHtml(err.message) + '</div>';
+        btn.classList.remove('loading');
+        btn.querySelector('.toggle-label').textContent = 'Funding Breakdown';
+      });
+  }
+
+  function renderDonorPanel(panelId, data) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    const { breakdown, topIndividuals, topCommittees, topEmployers, totalRaised } = data;
+    const maxEmp = topEmployers && topEmployers[0] ? topEmployers[0].amount : 1;
+    const rawFecId = panelId.replace('fin-','').replace('donors-','');
+    const rawFecId2 = rawFecId;
+    let html = '';
+
+    // If no data available yet
+    if (!totalRaised && (!topIndividuals || !topIndividuals.length) && (!topCommittees || !topCommittees.length)) {
+      html = '<div style="font-size:0.78rem;color:var(--muted);padding:0.75rem 0;line-height:1.9;">';
+      html += 'No itemized contribution data available for the current 2025\u20132026 cycle yet. ';
+      html += 'This is common for incumbents who haven\u2019t filed their first quarterly report. ';
+      html += '<a href="https://www.fec.gov/data/candidate/' + escHtml(rawFecId2) + '/" target="_blank" style="color:var(--accent);text-decoration:none;">Check FEC directly \u2197</a>';
+      html += '</div>';
+      panel.innerHTML = html;
+      return;
+    }
+
+    // Source breakdown bars
+    html += '<div class="donor-section-label">Funding Sources</div><div class="breakdown-bars">';
+    const sources = [
+      { label: 'Large Donors', key: 'individual', color: 'var(--accent)' },
+      { label: 'Small Donors', key: 'smallDonors', color: 'var(--accent2)' },
+      { label: 'PACs / Super PACs', key: 'pac', color: 'var(--gold)' },
+      { label: 'Party Committees', key: 'party', color: '#a98ee8' },
+    ];
+    sources.forEach(function(s) {
+      const src = (breakdown && breakdown[s.key]) ? breakdown[s.key] : { amount: 0, pct: 0 };
+      html += '<div class="breakdown-row"><div class="breakdown-label">' + s.label + '</div><div class="breakdown-bar-wrap"><div class="breakdown-bar-inner" style="width:' + src.pct + '%;background:' + s.color + ';"></div></div><div class="breakdown-pct">' + src.pct + '%</div><div class="breakdown-amt">' + formatMoney(src.amount) + '</div></div>';
+    });
+    html += '</div>';
+
+    // Top employers
+    if (topEmployers && topEmployers.length) {
+      html += '<div class="donor-section-label">Top Donor Employers</div>';
+      topEmployers.slice(0,6).forEach(function(e) {
+        const pct = Math.min(100, (e.amount / maxEmp) * 100);
+        html += '<div class="employer-row"><div class="employer-name">' + escHtml(e.name) + '</div><div class="employer-bar-wrap"><div class="employer-bar-inner" style="width:' + pct + '%"></div></div><div class="employer-amount">' + formatMoney(e.amount) + '</div></div>';
+      });
+    }
+
+    // Top individual donors
+    if (topIndividuals && topIndividuals.length) {
+      html += '<div class="donor-section-label">Top Individual Donors</div><div class="donor-list">';
+      topIndividuals.slice(0,8).forEach(function(d) {
+        const meta = [d.employer, d.occupation].filter(Boolean).join(' · ');
+        html += '<div class="donor-row"><div><div class="donor-name">' + escHtml(d.name) + '</div><div class="donor-employer">' + escHtml(meta) + '</div></div><div class="donor-amount">' + formatMoney(d.amount) + '</div></div>';
+      });
+      html += '</div>';
+    }
+
+    // Top PACs
+    if (topCommittees && topCommittees.length) {
+      html += '<div class="donor-section-label">Top PAC & Committee Donors</div><div class="donor-list">';
+      topCommittees.slice(0,6).forEach(function(c) {
+        html += '<div class="donor-row"><div><div class="donor-name">' + escHtml(c.name) + '</div><div class="donor-employer">' + escHtml(c.type) + '</div></div><div class="donor-amount">' + formatMoney(c.amount) + '</div></div>';
+      });
+      html += '</div>';
+    }
+
+    html += '<div style="font-size:0.6rem;color:var(--muted);margin-top:1rem;padding-top:0.5rem;border-top:1px solid var(--border);">Source: FEC.gov 2025\u20132026 cycle \u00b7 <a href="https://www.fec.gov/data/candidate/' + escHtml(rawFecId) + '/" target="_blank" style="color:var(--accent);text-decoration:none;">View full report \u2197</a></div>';
+    panel.innerHTML = html;
+  }
+
+function escHtml(str) {
+  if (!str) return '';
+  const d = document.createElement('div');
+  d.textContent = String(str);
+  return d.innerHTML;
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  showFallbackData(); // Load seeded data immediately
+  loadAllData();      // Then try to fetch live data
+});
+</script>
+</body>
+</html>

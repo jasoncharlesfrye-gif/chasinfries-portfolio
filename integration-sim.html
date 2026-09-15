@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise Integration Risk Simulator — Allegiant Air IMO</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KT06C0P9Q3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KT06C0P9Q3');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0a0b;
+    --surface:  #111113;
+    --surface2: #18181c;
+    --border:   #2a2a30;
+    --accent:   #00CDDB;
+    --amber:    #F59E0B;
+    --emerald:  #10B981;
+    --red:      #EF4444;
+    --muted:    #6b6b72;
+    --text:     #f0f0ee;
+    --dim:      #a0a0a8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .sim-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .sim-header-left { display: flex; align-items: center; gap: 1rem; }
+  .sim-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+  .sim-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sim-badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    background: rgba(0,205,219,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+  }
+  .sim-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── METRICS BAR ── */
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .metric-card {
+    background: var(--surface);
+    padding: 1.25rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    transition: background 0.5s;
+  }
+  .metric-card.risk::after { background: var(--red); }
+  .metric-card.blockers::after { background: var(--amber); }
+  .metric-card.health::after { background: var(--emerald); }
+  .metric-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .metric-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    transition: color 0.5s;
+  }
+  .metric-sub {
+    font-size: 0.65rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .metric-delta {
+    position: absolute;
+    top: 1rem; right: 1.5rem;
+    font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .sim-body {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 1px;
+    background: var(--border);
+    min-height: calc(100vh - 120px);
+  }
+
+  /* ── CONTROL PANEL ── */
+  .control-panel {
+    background: var(--surface);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    border-right: 1px solid var(--border);
+  }
+  .panel-section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+    font-family: 'DM Mono', monospace;
+  }
+  .control-group { display: flex; flex-direction: column; gap: 1rem; }
+
+  /* Sliders */
+  .slider-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
+  .slider-header { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-label { font-size: 0.75rem; color: var(--dim); font-weight: 500; }
+  .slider-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    transition: color 0.3s;
+  }
+  .slider-track { position: relative; }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  input[type=range].danger::-webkit-slider-thumb { background: var(--red); }
+  input[type=range].warn::-webkit-slider-thumb { background: var(--amber); }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.25rem;
+    font-size: 0.55rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Dropdown */
+  .dropdown-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
+  .dropdown-label { font-size: 0.75rem; color: var(--dim); font-weight: 500; }
+  select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    padding: 0.6rem 0.75rem;
+    cursor: pointer;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b72' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+  }
+  select:focus { border-color: var(--accent); }
+
+  /* RAID Log mini */
+  .raid-log { display: flex; flex-direction: column; gap: 0.4rem; }
+  .raid-item {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    padding: 0.5rem 0.6rem;
+    background: var(--surface2);
+    border-left: 2px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .raid-item.risk-item { border-left-color: var(--red); }
+  .raid-item.action-item { border-left-color: var(--amber); }
+  .raid-item.issue-item { border-left-color: var(--accent); }
+  .raid-badge {
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    padding: 0.1rem 0.35rem;
+    font-family: 'DM Mono', monospace;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .raid-badge.R { background: rgba(239,68,68,0.15); color: var(--red); }
+  .raid-badge.A { background: rgba(245,158,11,0.15); color: var(--amber); }
+  .raid-badge.I { background: rgba(0,205,219,0.15); color: var(--accent); }
+  .raid-text { font-size: 0.7rem; color: var(--dim); line-height: 1.5; }
+
+  /* ── CANVAS AREA ── */
+  .canvas-area {
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .canvas-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .canvas-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .legend { display: flex; gap: 1rem; align-items: center; }
+  .legend-item { display: flex; align-items: center; gap: 0.35rem; font-size: 0.6rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* SVG Canvas */
+  .dependency-canvas {
+    flex: 1;
+    padding: 2rem;
+    position: relative;
+    min-height: 320px;
+  }
+  svg#depCanvas {
+    width: 100%;
+    height: 300px;
+    overflow: visible;
+  }
+
+  /* Workstream nodes */
+  .ws-node { cursor: default; }
+  .ws-box {
+    rx: 2px;
+    transition: all 0.3s;
+  }
+  .ws-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    font-weight: 400;
+    fill: var(--text);
+    text-anchor: middle;
+    letter-spacing: 0.05em;
+  }
+  .ws-sublabel {
+    font-family: 'Inter', sans-serif;
+    font-size: 8px;
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+  .ws-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    text-anchor: middle;
+    font-weight: 500;
+  }
+
+  /* Connector lines */
+  .connector {
+    fill: none;
+    stroke-width: 1.5;
+    transition: stroke 0.4s;
+  }
+  .connector.healthy { stroke: var(--emerald); }
+  .connector.warning { stroke: var(--amber); stroke-dasharray: 4 3; }
+  .connector.broken {
+    stroke: var(--red);
+    stroke-dasharray: 4 3;
+    animation: dashAnim 0.8s linear infinite;
+  }
+  @keyframes dashAnim {
+    to { stroke-dashoffset: -14; }
+  }
+
+  /* Arrow markers */
+  marker path { transition: fill 0.4s; }
+
+  /* ── CRITICAL ALERT ── */
+  .alert-banner {
+    margin: 0 1.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid var(--red);
+    border-left: 3px solid var(--red);
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    animation: alertPulse 2s ease-in-out infinite;
+  }
+  .alert-banner.visible { display: flex; }
+  @keyframes alertPulse {
+    0%, 100% { border-left-color: var(--red); }
+    50% { border-left-color: rgba(239,68,68,0.3); }
+  }
+  .alert-icon { font-size: 1rem; flex-shrink: 0; }
+  .alert-text { font-size: 0.72rem; color: #fca5a5; line-height: 1.5; font-weight: 500; }
+  .alert-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 0.1rem;
+  }
+
+  /* ── BRIEFING PANEL ── */
+  .briefing-panel {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+  }
+  .briefing-left, .briefing-right {
+    background: var(--surface);
+    padding: 1.25rem 1.5rem;
+  }
+  .briefing-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .briefing-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+  }
+  .briefing-badge {
+    font-size: 0.55rem;
+    padding: 0.15rem 0.5rem;
+    background: rgba(0,205,219,0.1);
+    border: 1px solid rgba(0,205,219,0.3);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+  }
+  .briefing-output {
+    min-height: 100px;
+    font-size: 0.75rem;
+    color: var(--dim);
+    line-height: 1.8;
+  }
+  .briefing-bullet {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+    align-items: flex-start;
+  }
+  .briefing-bullet-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+  .briefing-loading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+  }
+  .spin {
+    width: 12px; height: 12px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .gen-btn {
+    margin-top: 0.75rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .gen-btn:hover { background: var(--accent); color: var(--bg); }
+  .gen-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Decision log */
+  .decision-log { display: flex; flex-direction: column; gap: 0.5rem; max-height: 160px; overflow-y: auto; }
+  .decision-item {
+    padding: 0.5rem 0.75rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 0.7rem;
+    color: var(--dim);
+    line-height: 1.5;
+    position: relative;
+  }
+  .decision-item::before {
+    content: attr(data-time);
+    display: block;
+    font-size: 0.55rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 0.2rem;
+  }
+  .decision-item.auto { border-left: 2px solid var(--accent); }
+  .decision-item.risk { border-left: 2px solid var(--red); }
+  .decision-item.ok { border-left: 2px solid var(--emerald); }
+
+  @media (max-width: 900px) {
+    .sim-body { grid-template-columns: 1fr; }
+    .briefing-panel { grid-template-columns: 1fr; }
+    .metrics-bar { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="sim-header">
+  <div class="sim-header-left">
+    <div class="sim-logo">[ IMO ]</div>
+    <div>
+      <div class="sim-title">Enterprise Integration Risk Simulator</div>
+      <div style="font-size:0.6rem;color:var(--muted);margin-top:0.1rem;font-family:'DM Mono',monospace;">Allegiant Air · Integration Management Office · Confidential</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <span class="sim-badge">Live Simulation</span>
+    <span class="sim-time" id="clockDisplay">--:-- --</span>
+  </div>
+</div>
+
+<!-- METRICS BAR -->
+<div class="metrics-bar">
+  <div class="metric-card risk">
+    <div class="metric-label">Synergies at Risk</div>
+    <div class="metric-value" id="synergiesVal" style="color:var(--red);">$0M</div>
+    <div class="metric-sub">of $45M total synergy target</div>
+    <div class="metric-delta" id="synergiesDelta" style="background:rgba(239,68,68,0.1);color:var(--red);">—</div>
+  </div>
+  <div class="metric-card blockers">
+    <div class="metric-label">Active Downstream Blockers</div>
+    <div class="metric-value" id="blockersVal" style="color:var(--emerald);">0</div>
+    <div class="metric-sub">workstream dependencies blocked</div>
+    <div class="metric-delta" id="blockersDelta" style="background:rgba(16,185,129,0.1);color:var(--emerald);">All Clear</div>
+  </div>
+  <div class="metric-card health">
+    <div class="metric-label">Master Critical Path Health</div>
+    <div class="metric-value" id="healthVal" style="color:var(--emerald);">100%</div>
+    <div class="metric-sub" id="healthBar" style="margin-top:4px;">
+      <div style="width:100%;height:4px;background:var(--surface2);border:1px solid var(--border);">
+        <div id="healthBarFill" style="height:100%;width:100%;background:var(--emerald);transition:all 0.6s;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN BODY -->
+<div class="sim-body">
+
+  <!-- CONTROL PANEL -->
+  <div class="control-panel">
+
+    <div>
+      <div class="panel-section-label">// Workstream Controls</div>
+      <div class="control-group">
+
+        <!-- Slider 1: Crew & Training -->
+        <div class="slider-wrap">
+          <div class="slider-header">
+            <span class="slider-label">Crew &amp; Training Operations Timeline</span>
+            <span class="slider-value" id="crewVal" style="color:var(--emerald);">0 wks</span>
+          </div>
+          <div class="slider-track">
+            <input type="range" id="crewSlider" min="0" max="12" value="0" step="1">
+          </div>
+          <div class="slider-ticks">
+            <span>0 wks</span><span>3</span><span>6</span><span>9</span><span>12 wks</span>
+          </div>
+          <div style="font-size:0.6rem;color:var(--muted);margin-top:0.25rem;font-family:'DM Mono',monospace;">Crew scheduling software migration delay</div>
+        </div>
+
+        <!-- Slider 2: Regulatory -->
+        <div class="slider-wrap">
+          <div class="slider-header">
+            <span class="slider-label">Regulatory &amp; Compliance Approvals</span>
+            <span class="slider-value" id="regVal" style="color:var(--emerald);">0 wks</span>
+          </div>
+          <div class="slider-track">
+            <input type="range" id="regSlider" min="0" max="12" value="0" step="1">
+          </div>
+          <div class="slider-ticks">
+            <span>0 wks</span><span>3</span><span>6</span><span>9</span><span>12 wks</span>
+          </div>
+          <div style="font-size:0.6rem;color:var(--muted);margin-top:0.25rem;font-family:'DM Mono',monospace;">DOT/FAA single operating certificate delay</div>
+        </div>
+
+        <!-- Dropdown: Mitigation -->
+        <div class="dropdown-wrap">
+          <div class="dropdown-label">Mitigation Resource Allocation</div>
+          <select id="mitigationSelect">
+            <option value="low">Low — Minimal buffer resources deployed</option>
+            <option value="medium" selected>Medium — Standard IMO response activated</option>
+            <option value="high">High — Full executive escalation + surge resources</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RAID LOG -->
+    <div>
+      <div class="panel-section-label">// RAID Log — Active Items</div>
+      <div class="raid-log" id="raidLog">
+        <div class="raid-item issue-item">
+          <span class="raid-badge I">I</span>
+          <span class="raid-text">Baseline confirmed: all workstreams on schedule. No active risks.</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CANVAS + BRIEFING -->
+  <div class="canvas-area">
+
+    <!-- Canvas Header -->
+    <div class="canvas-header">
+      <span class="canvas-title">// Dependency Canvas — Integration Workstream Map</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--emerald);"></div>Healthy</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--amber);"></div>At Risk</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red);"></div>Blocked</div>
+      </div>
+    </div>
+
+    <!-- Dependency SVG Canvas -->
+    <div class="dependency-canvas">
+      <svg id="depCanvas" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#10B981"/>
+          </marker>
+          <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#F59E0B"/>
+          </marker>
+          <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#EF4444"/>
+          </marker>
+        </defs>
+
+        <!-- ── WORKSTREAM NODES ── -->
+
+        <!-- Node 1: Crew Ops (top-left) -->
+        <g class="ws-node" id="node-crew">
+          <rect id="box-crew" x="30" y="40" width="140" height="72" fill="#111113" stroke="#2a2a30" stroke-width="1.5" rx="2"/>
+          <rect x="30" y="40" width="140" height="3" fill="#10B981" id="bar-crew" rx="1"/>
+          <text class="ws-label" x="100" y="68" id="label-crew">CREW OPS</text>
+          <text class="ws-sublabel" x="100" y="82">Scheduling Migration</text>
+          <text class="ws-status" x="100" y="101" id="status-crew" fill="#10B981">● ON TRACK</text>
+        </g>
+
+        <!-- Node 2: Fleet Alignment (top-right) -->
+        <g class="ws-node" id="node-fleet">
+          <rect id="box-fleet" x="530" y="40" width="140" height="72" fill="#111113" stroke="#2a2a30" stroke-width="1.5" rx="2"/>
+          <rect x="530" y="40" width="140" height="3" fill="#10B981" id="bar-fleet" rx="1"/>
+          <text class="ws-label" x="600" y="68" id="label-fleet">FLEET ALIGNMENT</text>
+          <text class="ws-sublabel" x="600" y="82">Aircraft Type Training</text>
+          <text class="ws-status" x="600" y="101" id="status-fleet" fill="#10B981">● ON TRACK</text>
+        </g>
+
+        <!-- Node 3: Loyalty Integration (bottom-left) -->
+        <g class="ws-node" id="node-loyalty">
+          <rect id="box-loyalty" x="30" y="180" width="140" height="72" fill="#111113" stroke="#2a2a30" stroke-width="1.5" rx="2"/>
+          <rect x="30" y="180" width="140" height="3" fill="#10B981" id="bar-loyalty" rx="1"/>
+          <text class="ws-label" x="100" y="208">LOYALTY</text>
+          <text class="ws-sublabel" x="100" y="222">Program Integration</text>
+          <text class="ws-status" x="100" y="241" id="status-loyalty" fill="#10B981">● ON TRACK</text>
+        </g>
+
+        <!-- Node 4: Regulatory Sign-off (bottom-right) -->
+        <g class="ws-node" id="node-reg">
+          <rect id="box-reg" x="530" y="180" width="140" height="72" fill="#111113" stroke="#2a2a30" stroke-width="1.5" rx="2"/>
+          <rect x="530" y="180" width="140" height="3" fill="#10B981" id="bar-reg" rx="1"/>
+          <text class="ws-label" x="600" y="208" id="label-reg">REGULATORY</text>
+          <text class="ws-sublabel" x="600" y="222">SOC / FAA Sign-off</text>
+          <text class="ws-status" x="600" y="241" id="status-reg" fill="#10B981">● ON TRACK</text>
+        </g>
+
+        <!-- Central IMO Hub -->
+        <g id="node-imo">
+          <rect x="290" y="110" width="120" height="60" fill="#18181c" stroke="#00CDDB" stroke-width="1.5" rx="2"/>
+          <text class="ws-label" x="350" y="135" fill="#00CDDB">IMO HUB</text>
+          <text class="ws-sublabel" x="350" y="150" fill="#6b6b72">Integration Mgmt</text>
+          <text class="ws-sublabel" x="350" y="163" fill="#6b6b72">Office</text>
+        </g>
+
+        <!-- ── CONNECTORS ── -->
+        <!-- Crew → IMO -->
+        <path id="conn-crew-imo" class="connector healthy" d="M 170 76 L 290 140" marker-end="url(#arrow-green)"/>
+        <!-- Fleet → IMO -->
+        <path id="conn-fleet-imo" class="connector healthy" d="M 530 76 L 410 140" marker-end="url(#arrow-green)"/>
+        <!-- Loyalty → IMO -->
+        <path id="conn-loyalty-imo" class="connector healthy" d="M 170 216 L 290 160" marker-end="url(#arrow-green)"/>
+        <!-- Reg → IMO -->
+        <path id="conn-reg-imo" class="connector healthy" d="M 530 216 L 410 160" marker-end="url(#arrow-green)"/>
+        <!-- Crew → Fleet (top bridge) -->
+        <path id="conn-crew-fleet" class="connector healthy" d="M 170 60 Q 350 20 530 60" marker-end="url(#arrow-green)"/>
+        <!-- Reg → Fleet (right side) -->
+        <path id="conn-reg-fleet" class="connector healthy" d="M 600 180 L 600 112" marker-end="url(#arrow-green)"/>
+
+        <!-- Delay week indicators -->
+        <text id="delay-crew-label" x="215" y="100" font-family="DM Mono, monospace" font-size="8" fill="transparent" text-anchor="middle"></text>
+        <text id="delay-reg-label" x="485" y="148" font-family="DM Mono, monospace" font-size="8" fill="transparent" text-anchor="middle"></text>
+
+      </svg>
+    </div>
+
+    <!-- CRITICAL ALERT -->
+    <div class="alert-banner" id="criticalAlert">
+      <div class="alert-icon">⚠</div>
+      <div>
+        <div class="alert-label">Critical Path Impact Detected</div>
+        <div class="alert-text" id="alertText">CRITICAL PATH IMPACT: Delay in crew scheduling software migration is blocking downstream fleet training. Estimated $12M+ synergy exposure.</div>
+      </div>
+    </div>
+
+    <!-- BRIEFING + DECISIONS -->
+    <div class="briefing-panel">
+      <div class="briefing-left">
+        <div class="briefing-header">
+          <span class="briefing-title">// Automated IMO Executive Briefing</span>
+          <span class="briefing-badge">AI Generated</span>
+        </div>
+        <div class="briefing-output" id="briefingOutput">
+          <div style="color:var(--muted);font-size:0.72rem;font-style:italic;">Adjust controls to generate an executive briefing. Click "Generate Briefing" to produce a real-time AI summary for the IMO leadership team.</div>
+        </div>
+        <button class="gen-btn" id="genBtn" onclick="generateBriefing()">Generate IMO Executive Briefing →</button>
+      </div>
+      <div class="briefing-right">
+        <div class="briefing-header">
+          <span class="briefing-title">// Decision &amp; Action Log</span>
+        </div>
+        <div class="decision-log" id="decisionLog">
+          <div class="decision-item ok" data-time="SYSTEM INIT">Integration baseline established. All workstreams reporting healthy status.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const WORKER = 'https://claude-proxy.jasoncharlesfrye.workers.dev';
+
+  // ── CLOCK ──
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clockDisplay').textContent =
+      now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ── STATE ──
+  let state = { crew: 0, reg: 0, mitigation: 'medium' };
+
+  // ── HELPERS ──
+  function getTime() {
+    return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function addDecision(text, type = 'auto') {
+    const log = document.getElementById('decisionLog');
+    const item = document.createElement('div');
+    item.className = 'decision-item ' + type;
+    item.setAttribute('data-time', getTime() + ' — AUTO LOGGED');
+    item.textContent = text;
+    log.insertBefore(item, log.firstChild);
+    // Keep max 8 items
+    while (log.children.length > 8) log.removeChild(log.lastChild);
+  }
+
+  function formatMoney(m) {
+    if (m >= 1) return '$' + m.toFixed(1) + 'M';
+    return '$' + (m * 1000).toFixed(0) + 'K';
+  }
+
+  // ── CORE SIMULATION LOGIC ──
+  function computeState() {
+    const crew = state.crew;
+    const reg = state.reg;
+    const mit = state.mitigation;
+
+    // Mitigation multiplier
+    const mitFactor = mit === 'high' ? 0.35 : mit === 'medium' ? 0.65 : 1.0;
+
+    // Financial risk: $0 at 0 weeks, $45M at max delay with no mitigation
+    const crewRisk = (crew / 12) * 28 * mitFactor;  // crew ops = 28M exposure
+    const regRisk  = (reg  / 12) * 17 * mitFactor;  // reg = 17M exposure
+    let totalRisk = Math.min(45, crewRisk + regRisk);
+
+    // Blockers
+    let blockers = 0;
+    if (crew > 4) blockers += 2;  // blocks fleet training + loyalty cascade
+    if (crew > 8) blockers += 1;
+    if (reg  > 4) blockers += 1;
+    if (reg  > 8) blockers += 2;
+    if (mit === 'high') blockers = Math.max(0, blockers - 1);
+
+    // Health: 100% at 0 delay, degrades with delay
+    const crewImpact = (crew / 12) * 55;
+    const regImpact  = (reg  / 12) * 35;
+    let health = Math.max(0, 100 - (crewImpact + regImpact) * mitFactor);
+    health = Math.round(health);
+
+    return { totalRisk, blockers, health };
+  }
+
+  // ── UPDATE UI ──
+  function updateUI() {
+    const crew = state.crew;
+    const reg  = state.reg;
+    const mit  = state.mitigation;
+    const { totalRisk, blockers, health } = computeState();
+
+    // ── Slider values ──
+    const crewValEl = document.getElementById('crewVal');
+    const regValEl  = document.getElementById('regVal');
+    crewValEl.textContent = crew + ' wks';
+    regValEl.textContent  = reg  + ' wks';
+
+    const crewSlider = document.getElementById('crewSlider');
+    const regSlider  = document.getElementById('regSlider');
+    crewValEl.style.color = crew === 0 ? 'var(--emerald)' : crew <= 4 ? 'var(--amber)' : 'var(--red)';
+    regValEl.style.color  = reg  === 0 ? 'var(--emerald)' : reg  <= 4 ? 'var(--amber)' : 'var(--red)';
+    crewSlider.className = crew === 0 ? '' : crew <= 4 ? 'warn' : 'danger';
+    regSlider.className  = reg  === 0 ? '' : reg  <= 4 ? 'warn' : 'danger';
+
+    // ── Metrics ──
+    const synEl   = document.getElementById('synergiesVal');
+    const blkEl   = document.getElementById('blockersVal');
+    const hlthEl  = document.getElementById('healthVal');
+    const hlthBar = document.getElementById('healthBarFill');
+
+    synEl.textContent  = formatMoney(totalRisk);
+    synEl.style.color  = totalRisk < 5 ? 'var(--emerald)' : totalRisk < 20 ? 'var(--amber)' : 'var(--red)';
+
+    blkEl.textContent  = blockers;
+    blkEl.style.color  = blockers === 0 ? 'var(--emerald)' : blockers <= 2 ? 'var(--amber)' : 'var(--red)';
+
+    hlthEl.textContent = health + '%';
+    hlthEl.style.color = health >= 75 ? 'var(--emerald)' : health >= 50 ? 'var(--amber)' : 'var(--red)';
+    hlthBar.style.width = health + '%';
+    hlthBar.style.background = health >= 75 ? 'var(--emerald)' : health >= 50 ? 'var(--amber)' : 'var(--red)';
+
+    const synDelta = document.getElementById('synergiesDelta');
+    synDelta.textContent = totalRisk > 0 ? '↑ Exposure' : 'Baseline';
+    synDelta.style.color = totalRisk > 0 ? 'var(--red)' : 'var(--emerald)';
+
+    document.getElementById('blockersDelta').textContent = blockers === 0 ? 'All Clear' : blockers + ' Blocked';
+    document.getElementById('blockersDelta').style.color = blockers === 0 ? 'var(--emerald)' : 'var(--red)';
+
+    // ── Dependency Canvas ──
+    updateCanvas(crew, reg, blockers, health);
+
+    // ── Alert Banner ──
+    const alert = document.getElementById('criticalAlert');
+    if (crew > 4) {
+      alert.classList.add('visible');
+      document.getElementById('alertText').textContent =
+        crew > 8
+          ? `CRITICAL PATH IMPACT: Severe ${crew}-week delay in crew scheduling migration is cascading across fleet training, loyalty migration, and SOC readiness. Executive escalation required. Est. ${formatMoney(totalRisk)} synergy exposure.`
+          : `CRITICAL PATH IMPACT: ${crew}-week delay in crew scheduling software migration is blocking downstream fleet training. Estimated ${formatMoney(totalRisk)} synergy exposure. Mitigation resources: ${mit.toUpperCase()}.`;
+    } else {
+      alert.classList.remove('visible');
+    }
+
+    // ── RAID Log ──
+    updateRAID(crew, reg, mit, totalRisk, blockers);
+  }
+
+  function updateCanvas(crew, reg, blockers, health) {
+    // Color logic per connector
+    const crewBroken = crew > 4;
+    const crewSevere = crew > 8;
+    const regBroken  = reg  > 4;
+
+    // Node statuses
+    setNodeStatus('crew',   crew, crewBroken ? 'var(--red)' : crew > 0 ? 'var(--amber)' : 'var(--emerald)',
+      crew === 0 ? '● ON TRACK' : crew <= 4 ? `⚠ ${crew}WK DELAY` : `✕ ${crew}WK DELAY`);
+    setNodeStatus('fleet',  crew, crewBroken ? 'var(--red)' : 'var(--emerald)',
+      crewBroken ? '✕ BLOCKED' : '● ON TRACK');
+    setNodeStatus('loyalty',crew, crewBroken && crew > 6 ? 'var(--amber)' : 'var(--emerald)',
+      crewBroken && crew > 6 ? '⚠ AT RISK' : '● ON TRACK');
+    setNodeStatus('reg',    reg, regBroken ? 'var(--red)' : reg > 0 ? 'var(--amber)' : 'var(--emerald)',
+      reg === 0 ? '● ON TRACK' : reg <= 4 ? `⚠ ${reg}WK DELAY` : `✕ ${reg}WK DELAY`);
+
+    // Connectors
+    setConnector('conn-crew-imo',   crewSevere ? 'broken' : crewBroken ? 'warning' : 'healthy');
+    setConnector('conn-crew-fleet', crewBroken ? 'broken' : crew > 0 ? 'warning' : 'healthy');
+    setConnector('conn-fleet-imo',  crewBroken ? 'warning' : 'healthy');
+    setConnector('conn-loyalty-imo',crew > 6 ? 'warning' : 'healthy');
+    setConnector('conn-reg-imo',    regBroken  ? 'broken' : reg > 0 ? 'warning' : 'healthy');
+    setConnector('conn-reg-fleet',  regBroken  ? 'broken' : 'healthy');
+
+    // Delay labels on connectors
+    const crewLabel = document.getElementById('delay-crew-label');
+    if (crew > 0) {
+      crewLabel.setAttribute('fill', crew > 4 ? '#EF4444' : '#F59E0B');
+      crewLabel.textContent = `+${crew}wk`;
+    } else {
+      crewLabel.setAttribute('fill', 'transparent');
+    }
+    const regLabel = document.getElementById('delay-reg-label');
+    if (reg > 0) {
+      regLabel.setAttribute('fill', reg > 4 ? '#EF4444' : '#F59E0B');
+      regLabel.textContent = `+${reg}wk`;
+    } else {
+      regLabel.setAttribute('fill', 'transparent');
+    }
+  }
+
+  function setNodeStatus(id, delay, color, statusText) {
+    const statusEl = document.getElementById('status-' + id);
+    const barEl    = document.getElementById('bar-' + id);
+    const boxEl    = document.getElementById('box-' + id);
+    if (statusEl) { statusEl.setAttribute('fill', color); statusEl.textContent = statusText; }
+    if (barEl)    { barEl.setAttribute('fill', color); }
+    if (boxEl)    { boxEl.setAttribute('stroke', delay > 4 ? color : '#2a2a30'); }
+  }
+
+  function setConnector(id, state) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className.baseVal = 'connector ' + state;
+    const markerMap = { healthy: 'url(#arrow-green)', warning: 'url(#arrow-amber)', broken: 'url(#arrow-red)' };
+    el.setAttribute('marker-end', markerMap[state]);
+  }
+
+  function updateRAID(crew, reg, mit, totalRisk, blockers) {
+    const log = document.getElementById('raidLog');
+    const items = [];
+
+    if (crew === 0 && reg === 0) {
+      items.push({ type: 'I', text: 'Baseline confirmed: all workstreams on schedule. No active risks.' });
+    }
+    if (crew > 0 && crew <= 4) {
+      items.push({ type: 'A', text: `ACTION: Crew Ops showing ${crew}-wk delay. Owner: VP Flight Ops. Due: EOM.` });
+    }
+    if (crew > 4) {
+      items.push({ type: 'R', text: `RISK: Crew scheduling delay (${crew}wk) triggering critical path breach. Fleet training blocked.` });
+      items.push({ type: 'A', text: `ACTION: Escalate to Integration Steering Committee. Mitigation: ${mit.toUpperCase()}.` });
+    }
+    if (crew > 8) {
+      items.push({ type: 'R', text: `RISK: Severe crew delay cascading to SOC readiness. ${formatMoney(totalRisk)} synergy exposure.` });
+    }
+    if (reg > 0 && reg <= 4) {
+      items.push({ type: 'A', text: `ACTION: FAA/DOT approval tracking ${reg}wk behind. Owner: VP Regulatory Affairs.` });
+    }
+    if (reg > 4) {
+      items.push({ type: 'R', text: `RISK: Regulatory sign-off delay (${reg}wk) blocking fleet alignment and SOC completion.` });
+    }
+    if (mit === 'high') {
+      items.push({ type: 'I', text: `DECISION: High-mitigation surge authorized. IMO resourcing adjustment in effect.` });
+    }
+    if (blockers === 0 && (crew > 0 || reg > 0)) {
+      items.push({ type: 'I', text: `Note: Mitigation resources (${mit.toUpperCase()}) are buffering downstream impact.` });
+    }
+
+    log.innerHTML = items.slice(0,5).map(i => `
+      <div class="raid-item ${i.type === 'R' ? 'risk-item' : i.type === 'A' ? 'action-item' : 'issue-item'}">
+        <span class="raid-badge ${i.type}">${i.type}</span>
+        <span class="raid-text">${i.text}</span>
+      </div>`).join('');
+  }
+
+  // ── AI BRIEFING ──
+  async function generateBriefing() {
+    const btn = document.getElementById('genBtn');
+    const output = document.getElementById('briefingOutput');
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+
+    const { totalRisk, blockers, health } = computeState();
+    const crew = state.crew;
+    const reg  = state.reg;
+    const mit  = state.mitigation;
+
+    output.innerHTML = '<div class="briefing-loading"><div class="spin"></div>Synthesizing IMO executive briefing...</div>';
+
+    const prompt = `You are an AI assistant embedded in the Integration Management Office (IMO) for a major airline merger. Generate a concise 3-bullet executive briefing based on the current integration status.
+
+Current Status:
+- Crew & Training Operations delay: ${crew} weeks ${crew > 4 ? '(CRITICAL PATH BREACH)' : crew > 0 ? '(AT RISK)' : '(ON TRACK)'}
+- Regulatory & Compliance delay: ${reg} weeks ${reg > 4 ? '(CRITICAL)' : reg > 0 ? '(MONITORING)' : '(ON TRACK)'}
+- Mitigation Resource Allocation: ${mit.toUpperCase()}
+- Synergies at Risk: ${formatMoney(totalRisk)} of $45M total target
+- Active Downstream Blockers: ${blockers}
+- Master Critical Path Health: ${health}%
+
+Generate exactly 3 bullets covering:
+1. Current Risk Summary — what the key risks are right now
+2. Downstream Impact — what workstreams are affected and how
+3. Operational Recommendation — a specific, actionable recommendation for the IMO leadership team
+
+Format as plain text bullets starting with "1.", "2.", "3." — professional, concise, executive-level language. No headers. Max 2 sentences per bullet.`;
+
+    try {
+      const res = await fetch(WORKER, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 350,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+      const text = data.content.map(b => b.text || '').join('').trim();
+      const bullets = text.split(/\n/).filter(l => l.trim()).filter(l => /^[123]\./.test(l.trim()));
+
+      if (bullets.length === 0) throw new Error('Unexpected response format');
+
+      const colors = ['var(--red)', 'var(--amber)', 'var(--accent)'];
+      output.innerHTML = bullets.map((b, i) => `
+        <div class="briefing-bullet">
+          <span class="briefing-bullet-num">${i+1}</span>
+          <span>${escHtml(b.replace(/^[123]\.\s*/, ''))}</span>
+        </div>`).join('');
+
+      addDecision(`IMO briefing generated: Health ${health}%, ${formatMoney(totalRisk)} at risk, ${blockers} blockers.`, totalRisk > 15 ? 'risk' : 'auto');
+
+    } catch (err) {
+      output.innerHTML = `<div style="color:var(--red);font-size:0.72rem;">Briefing generation failed: ${escHtml(err.message)}</div>`;
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Generate IMO Executive Briefing →';
+  }
+
+  function escHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // ── EVENT LISTENERS ──
+  let lastCrew = 0, lastReg = 0;
+
+  document.getElementById('crewSlider').addEventListener('input', e => {
+    const val = parseInt(e.target.value);
+    state.crew = val;
+    if (val > 4 && lastCrew <= 4) addDecision(`Crew Ops delay exceeded 4-week threshold (now ${val}wk). Critical path breach triggered.`, 'risk');
+    if (val <= 4 && lastCrew > 4)  addDecision(`Crew Ops delay reduced to ${val}wk. Critical path alert cleared.`, 'ok');
+    lastCrew = val;
+    updateUI();
+  });
+
+  document.getElementById('regSlider').addEventListener('input', e => {
+    const val = parseInt(e.target.value);
+    state.reg = val;
+    if (val > 4 && lastReg <= 4) addDecision(`Regulatory approval delay exceeded 4-week threshold (now ${val}wk). SOC timeline at risk.`, 'risk');
+    if (val <= 4 && lastReg > 4)  addDecision(`Regulatory delay reduced to ${val}wk. Timeline risk buffer restored.`, 'ok');
+    lastReg = val;
+    updateUI();
+  });
+
+  document.getElementById('mitigationSelect').addEventListener('change', e => {
+    state.mitigation = e.target.value;
+    const label = { low: 'LOW', medium: 'MEDIUM', high: 'HIGH' }[e.target.value];
+    addDecision(`Mitigation resource allocation changed to ${label}. Financial exposure and timeline buffers recalculated.`, e.target.value === 'high' ? 'ok' : 'auto');
+    updateUI();
+  });
+
+  // ── INIT ──
+  updateUI();
+</script>
+</body>
+</html>

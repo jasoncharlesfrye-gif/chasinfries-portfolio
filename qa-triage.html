@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital QA Issue Triage — eCommerce Production</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KT06C0P9Q3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KT06C0P9Q3');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0a0b;
+    --surface:  #111113;
+    --surface2: #18181c;
+    --border:   #2a2a30;
+    --accent:   #C8A96E;
+    --rose:     #D4718E;
+    --emerald:  #10B981;
+    --amber:    #F59E0B;
+    --red:      #EF4444;
+    --text:     #f0f0ee;
+    --muted:    #6b6b72;
+    --dim:      #a0a0a8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .header-left { display: flex; align-items: center; gap: 1rem; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.2em; color: var(--accent); }
+  .title-main { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+  .title-sub { font-size: 0.6rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .badge { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.2rem 0.65rem; border: 1px solid var(--rose); color: var(--rose); font-family: 'DM Mono', monospace; background: rgba(212,113,142,0.08); }
+
+  /* ── SEVERITY BAR ── */
+  .severity-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sev-card { background: var(--surface); padding: 0.7rem 1.25rem; cursor: pointer; transition: background 0.2s; }
+  .sev-card:hover { background: var(--surface2); }
+  .sev-card.active { background: var(--surface2); }
+  .sev-label { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; font-family: 'DM Mono', monospace; color: var(--muted); margin-bottom: 0.2rem; }
+  .sev-name { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.05em; }
+  .sev-desc { font-size: 0.62rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    flex: 1;
+    gap: 1px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  /* ── CHAT PANEL ── */
+  .chat-panel {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .chat-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .chat-title { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* Messages */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .msg {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    animation: fadeUp 0.3s ease forwards;
+  }
+  .msg.user { flex-direction: row-reverse; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  .avatar {
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+  }
+  .avatar.bot { background: var(--accent); color: var(--bg); }
+  .avatar.user { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-size: 0.6rem; }
+
+  .bubble {
+    max-width: 75%;
+    padding: 0.85rem 1rem;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    border: 1px solid var(--border);
+  }
+  .bubble.bot { background: var(--surface); color: var(--text); }
+  .bubble.user { background: rgba(200,169,110,0.08); border-color: rgba(200,169,110,0.2); color: var(--dim); text-align: right; }
+  .bubble.typing { color: var(--muted); font-style: italic; }
+
+  /* Structured output inside bubble */
+  .triage-output { display: flex; flex-direction: column; gap: 0.6rem; }
+  .triage-section { }
+  .triage-section-label { font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); font-family: 'DM Mono', monospace; margin-bottom: 0.3rem; }
+  .triage-value { font-size: 0.78rem; color: var(--text); line-height: 1.7; }
+  .owner-chip { display: inline-block; padding: 0.15rem 0.6rem; font-size: 0.62rem; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; }
+  .owner-cms { background: rgba(200,169,110,0.1); color: var(--accent); border: 1px solid rgba(200,169,110,0.3); }
+  .owner-pim { background: rgba(212,113,142,0.1); color: var(--rose); border: 1px solid rgba(212,113,142,0.3); }
+  .owner-promo { background: rgba(245,158,11,0.1); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .owner-it { background: rgba(16,185,129,0.1); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
+  .owner-qa { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .owner-vendor { background: rgba(160,160,168,0.1); color: var(--dim); border: 1px solid var(--border); }
+
+  .sev-pill { display: inline-block; padding: 0.15rem 0.6rem; font-size: 0.62rem; font-family: 'DM Mono', monospace; letter-spacing: 0.1em; margin-bottom: 0.25rem; }
+  .sev-p1 { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.4); }
+  .sev-p2 { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
+  .sev-p3 { background: rgba(200,169,110,0.1); color: var(--accent); border: 1px solid rgba(200,169,110,0.3); }
+  .sev-p4 { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+  .update-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    padding: 0.6rem 0.75rem;
+    font-size: 0.72rem;
+    color: var(--dim);
+    line-height: 1.7;
+    font-family: 'DM Mono', monospace;
+    white-space: pre-wrap;
+    margin-top: 0.25rem;
+  }
+
+  /* Input area */
+  .input-area {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 1rem 1.5rem;
+    flex-shrink: 0;
+  }
+  .input-wrap { display: flex; gap: 0.5rem; align-items: flex-end; }
+  .issue-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    padding: 0.65rem 0.85rem;
+    outline: none;
+    resize: none;
+    min-height: 44px;
+    max-height: 120px;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+  .issue-input:focus { border-color: var(--accent); }
+  .issue-input::placeholder { color: var(--muted); }
+  .send-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 0.65rem 1.25rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+    height: 44px;
+  }
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .input-hint { font-size: 0.6rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 0.4rem; }
+
+  /* Suggested issues */
+  .suggestions {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.6rem;
+  }
+  .suggestion-chip {
+    font-size: 0.62rem;
+    padding: 0.25rem 0.65rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--dim);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+  }
+  .suggestion-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── TRIAGE PANEL ── */
+  .triage-panel {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-left: 1px solid var(--border);
+  }
+  .triage-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    flex-shrink: 0;
+  }
+  .triage-title { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  .triage-log { flex: 1; overflow-y: auto; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .log-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 0.85rem;
+    position: relative;
+    animation: fadeUp 0.3s ease forwards;
+  }
+  .log-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 3px;
+  }
+  .log-card.p1::before { background: var(--red); }
+  .log-card.p2::before { background: var(--amber); }
+  .log-card.p3::before { background: var(--accent); }
+  .log-card.p4::before { background: var(--muted); }
+  .log-issue { font-size: 0.72rem; color: var(--text); margin-bottom: 0.35rem; font-weight: 500; line-height: 1.4; }
+  .log-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .log-time { font-size: 0.58rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 0.35rem; }
+
+  .triage-empty {
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-align: center;
+    padding: 3rem 1rem;
+    font-style: italic;
+    line-height: 1.8;
+  }
+
+  /* Stats footer */
+  .triage-stats {
+    border-top: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .stat { display: flex; flex-direction: column; gap: 0.1rem; }
+  .stat-label { font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; line-height: 1; }
+
+  .spin { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .triage-panel { display: none; }
+    .severity-bar { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">[ JF ]</div>
+    <div>
+      <div class="title-main">Digital QA Issue Triage Bot</div>
+      <div class="title-sub">Digital Production · Site Ops · Cross-functional Resolution</div>
+    </div>
+  </div>
+  <span class="badge">QA Ops Tool</span>
+</div>
+
+<!-- SEVERITY REFERENCE BAR -->
+<div class="severity-bar">
+  <div class="sev-card">
+    <div class="sev-label">P1 — Critical</div>
+    <div class="sev-name" style="color:var(--red);">Site Down / Revenue Loss</div>
+    <div class="sev-desc">Checkout broken · All users affected</div>
+  </div>
+  <div class="sev-card">
+    <div class="sev-label">P2 — High</div>
+    <div class="sev-name" style="color:var(--amber);">Major Feature Broken</div>
+    <div class="sev-desc">Promo not applying · PDP errors</div>
+  </div>
+  <div class="sev-card">
+    <div class="sev-label">P3 — Medium</div>
+    <div class="sev-name" style="color:var(--accent);">Degraded Experience</div>
+    <div class="sev-desc">Display bugs · Minor UX issues</div>
+  </div>
+  <div class="sev-card">
+    <div class="sev-label">P4 — Low</div>
+    <div class="sev-name" style="color:var(--muted);">Cosmetic / Enhancement</div>
+    <div class="sev-desc">Copy typos · Minor styling</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- CHAT PANEL -->
+  <div class="chat-panel">
+    <div class="chat-header">
+      <span class="chat-title">// QA Issue Triage — Describe the issue in plain language</span>
+      <span id="sessionLabel" style="font-size:0.6rem;color:var(--muted);font-family:'DM Mono',monospace;">Session active</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <!-- Welcome message -->
+      <div class="msg">
+        <div class="avatar bot">QA</div>
+        <div class="bubble bot">
+          <div class="triage-output">
+            <div>👋 I'm your Digital QA Triage assistant. Describe any site, tool, or customer experience issue and I'll:</div>
+            <ul style="margin:0.5rem 0 0 1rem;display:flex;flex-direction:column;gap:0.3rem;">
+              <li style="font-size:0.75rem;color:var(--dim);">Diagnose the likely root cause</li>
+              <li style="font-size:0.75rem;color:var(--dim);">Identify system ownership (CMS, PIM, Promo Engine, IT, Vendor)</li>
+              <li style="font-size:0.75rem;color:var(--dim);">Assign a severity level (P1–P4)</li>
+              <li style="font-size:0.75rem;color:var(--dim);">Draft a stakeholder update you can copy and send</li>
+              <li style="font-size:0.75rem;color:var(--dim);">Suggest an immediate resolution path</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="suggestions" id="suggestions">
+        <div class="suggestion-chip" onclick="fillSuggestion(this)">Promo code not applying at checkout</div>
+        <div class="suggestion-chip" onclick="fillSuggestion(this)">Product images not loading on PDP</div>
+        <div class="suggestion-chip" onclick="fillSuggestion(this)">Loyalty points not accruing after purchase</div>
+        <div class="suggestion-chip" onclick="fillSuggestion(this)">Search returning no results for top SKUs</div>
+        <div class="suggestion-chip" onclick="fillSuggestion(this)">Gift with purchase not triggering at cart</div>
+        <div class="suggestion-chip" onclick="fillSuggestion(this)">Homepage hero banner showing wrong creative</div>
+      </div>
+      <div class="input-wrap">
+        <textarea
+          class="issue-input"
+          id="issueInput"
+          placeholder="Describe the issue... e.g. 'Promo code FALL20 is not applying at checkout on mobile'"
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="submitIssue()">Triage →</button>
+      </div>
+      <div class="input-hint">Press Enter to triage · Shift+Enter for new line</div>
+    </div>
+  </div>
+
+  <!-- TRIAGE LOG PANEL -->
+  <div class="triage-panel">
+    <div class="triage-header">
+      <div class="triage-title">// Active Triage Log</div>
+    </div>
+    <div class="triage-log" id="triageLog">
+      <div class="triage-empty">Issues you triage will be logged here with severity and system ownership for quick reference.</div>
+    </div>
+    <div class="triage-stats">
+      <div class="stat">
+        <div class="stat-label">Triaged</div>
+        <div class="stat-val" id="statTotal" style="color:var(--accent);">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">P1 / P2</div>
+        <div class="stat-val" id="statHigh" style="color:var(--red);">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Owners</div>
+        <div class="stat-val" id="statOwners" style="color:var(--dim);">—</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const WORKER = 'https://claude-proxy.jasoncharlesfrye.workers.dev';
+let issueCount = 0;
+let highCount = 0;
+const ownerSet = new Set();
+
+const SYSTEM_PROMPT = `You are a Digital QA Triage specialist for a major retail eCommerce platform. Your job is to analyze site issues reported in plain language and produce structured triage output.
+
+Your platform systems:
+- CMS (Content Management System): Homepage, category pages, editorial content, banners, navigation, product badging
+- PIM (Product Information Manager): Product data, images, descriptions, variants, inventory flags, SKU setup
+- Promotion Engine: Promo codes, discounts, GWP (gift with purchase), loyalty member pricing, stacking rules
+- IT / Platform: Checkout, payments, authentication, site performance, integrations, API errors
+- Loyalty Platform: Points accrual, tier status, redemption, member pricing, loyalty program data
+- Vendor / Third-party: Reviews (Bazaarvoice), search (Algolia/SOLR), recommendations, live chat, ratings
+- QA / Digital Prod: Coordination, escalation, stakeholder comms
+
+For every issue reported, respond ONLY with a valid JSON object (no markdown, no explanation):
+{
+  "severity": "P1" or "P2" or "P3" or "P4",
+  "severityLabel": "e.g. Critical — Revenue Impacting",
+  "rootCause": "Most likely root cause in 1-2 sentences",
+  "systemOwner": "Primary system: CMS, PIM, Promotion Engine, IT, Loyalty Platform, Vendor, or QA/Digital Prod",
+  "secondaryOwners": ["list of other teams involved"],
+  "immediateActions": ["Action 1", "Action 2", "Action 3"],
+  "resolutionPath": "Step-by-step resolution path in 2-3 sentences",
+  "stakeholderUpdate": "Ready-to-send stakeholder update message (professional, 3-4 sentences, written as if from a Digital Production Manager)",
+  "estimatedResolution": "e.g. 2-4 hours (with IT engagement), 1 business day",
+  "relatedRisks": "Any downstream risks if not resolved quickly (1 sentence)"
+}`;
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    submitIssue();
+  }
+}
+
+function fillSuggestion(el) {
+  document.getElementById('issueInput').value = el.textContent;
+  document.getElementById('issueInput').focus();
+  autoResize(document.getElementById('issueInput'));
+  // Hide suggestions after use
+  document.getElementById('suggestions').style.display = 'none';
+}
+
+function addMessage(type, content, isHTML = false) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+
+  const isBot = type === 'bot' || type === 'typing';
+  div.innerHTML = `
+    <div class="avatar ${isBot ? 'bot' : 'user'}">${isBot ? 'QA' : 'YOU'}</div>
+    <div class="bubble ${isBot ? 'bot' : 'user'} ${type === 'typing' ? 'typing' : ''}">
+      ${isHTML ? content : `<span>${escHtml(content)}</span>`}
+    </div>`;
+
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function addToLog(issue, triage) {
+  const log = document.getElementById('triageLog');
+
+  // Remove empty state
+  const empty = log.querySelector('.triage-empty');
+  if (empty) empty.remove();
+
+  const card = document.createElement('div');
+  card.className = `log-card ${triage.severity?.toLowerCase() || 'p3'}`;
+
+  const ownerClass = getOwnerClass(triage.systemOwner);
+  card.innerHTML = `
+    <div class="log-issue">${escHtml(issue.length > 80 ? issue.slice(0, 80) + '…' : issue)}</div>
+    <div class="log-meta">
+      <span class="sev-pill ${getSevClass(triage.severity)}">${escHtml(triage.severity)}</span>
+      <span class="owner-chip ${ownerClass}">${escHtml(triage.systemOwner || '—')}</span>
+    </div>
+    <div class="log-time">${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>`;
+
+  log.insertBefore(card, log.firstChild);
+
+  // Update stats
+  issueCount++;
+  if (triage.severity === 'P1' || triage.severity === 'P2') highCount++;
+  if (triage.systemOwner) ownerSet.add(triage.systemOwner);
+
+  document.getElementById('statTotal').textContent = issueCount;
+  document.getElementById('statHigh').textContent = highCount;
+  document.getElementById('statOwners').textContent = ownerSet.size;
+}
+
+function getSevClass(sev) {
+  return { P1: 'sev-p1', P2: 'sev-p2', P3: 'sev-p3', P4: 'sev-p4' }[sev] || 'sev-p4';
+}
+
+function getOwnerClass(owner) {
+  if (!owner) return '';
+  if (owner.includes('CMS')) return 'owner-cms';
+  if (owner.includes('PIM')) return 'owner-pim';
+  if (owner.includes('Promo')) return 'owner-promo';
+  if (owner.includes('IT')) return 'owner-it';
+  if (owner.includes('Loyalty')) return 'owner-pim';
+  if (owner.includes('Vendor')) return 'owner-vendor';
+  return 'owner-qa';
+}
+
+function buildTriageHTML(triage) {
+  const sevClass = getSevClass(triage.severity);
+  const ownerClass = getOwnerClass(triage.systemOwner);
+
+  const secondaryHTML = (triage.secondaryOwners || []).map(o =>
+    `<span class="owner-chip ${getOwnerClass(o)}">${escHtml(o)}</span>`
+  ).join(' ');
+
+  const actionsHTML = (triage.immediateActions || []).map((a, i) =>
+    `<div style="display:flex;gap:0.5rem;align-items:flex-start;margin-bottom:0.25rem;">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:0.9rem;color:var(--accent);flex-shrink:0;line-height:1.4;">${i + 1}</span>
+      <span style="font-size:0.73rem;color:var(--dim);">${escHtml(a)}</span>
+    </div>`
+  ).join('');
+
+  return `<div class="triage-output">
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
+      <span class="sev-pill ${sevClass}">${escHtml(triage.severity)} — ${escHtml(triage.severityLabel || '')}</span>
+    </div>
+
+    <div class="triage-section">
+      <div class="triage-section-label">Root Cause</div>
+      <div class="triage-value">${escHtml(triage.rootCause || '—')}</div>
+    </div>
+
+    <div class="triage-section">
+      <div class="triage-section-label">System Ownership</div>
+      <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-top:0.2rem;">
+        <span class="owner-chip ${ownerClass}" style="font-weight:600;">${escHtml(triage.systemOwner || '—')} (Primary)</span>
+        ${secondaryHTML}
+      </div>
+    </div>
+
+    <div class="triage-section">
+      <div class="triage-section-label">Immediate Actions</div>
+      ${actionsHTML}
+    </div>
+
+    <div class="triage-section">
+      <div class="triage-section-label">Resolution Path</div>
+      <div class="triage-value">${escHtml(triage.resolutionPath || '—')}</div>
+    </div>
+
+    ${triage.relatedRisks ? `<div class="triage-section">
+      <div class="triage-section-label" style="color:var(--amber);">⚠ Downstream Risk</div>
+      <div class="triage-value" style="color:#fbbf24;">${escHtml(triage.relatedRisks)}</div>
+    </div>` : ''}
+
+    <div class="triage-section">
+      <div class="triage-section-label">Stakeholder Update — Ready to Send</div>
+      <div class="update-block">${escHtml(triage.stakeholderUpdate || '—')}</div>
+    </div>
+
+    <div style="display:flex;gap:1rem;align-items:center;margin-top:0.25rem;">
+      <div>
+        <div class="triage-section-label">Est. Resolution</div>
+        <div style="font-size:0.72rem;color:var(--emerald);">${escHtml(triage.estimatedResolution || '—')}</div>
+      </div>
+      <button onclick="copyUpdate(this, ${JSON.stringify(escHtml(triage.stakeholderUpdate || '')).replace(/"/g, '&quot;')})"
+        style="background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:0.6rem;padding:0.25rem 0.6rem;cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;transition:all 0.2s;"
+        onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
+        onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
+        Copy Update
+      </button>
+    </div>
+  </div>`;
+}
+
+function copyUpdate(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy Update'; }, 2000);
+  });
+}
+
+async function submitIssue() {
+  const input = document.getElementById('issueInput');
+  const btn = document.getElementById('sendBtn');
+  const issue = input.value.trim();
+  if (!issue) return;
+
+  // Hide suggestions
+  document.getElementById('suggestions').style.display = 'none';
+
+  input.value = '';
+  input.style.height = 'auto';
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  // Add user message
+  addMessage('user', issue);
+
+  // Add typing indicator
+  const typingEl = addMessage('typing', '<span class="spin"></span> Analyzing issue and identifying system ownership...', true);
+
+  try {
+    const res = await fetch(WORKER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 700,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: `Issue reported: ${issue}` }]
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+    const text = data.content.map(b => b.text || '').join('').trim();
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('Unexpected response format');
+    const triage = JSON.parse(match[0]);
+
+    // Replace typing with triage output
+    typingEl.querySelector('.bubble').classList.remove('typing');
+    typingEl.querySelector('.bubble').innerHTML = buildTriageHTML(triage);
+
+    // Add to log
+    addToLog(issue, triage);
+
+  } catch (err) {
+    typingEl.querySelector('.bubble').classList.remove('typing');
+    typingEl.querySelector('.bubble').innerHTML = `<span style="color:var(--red);">Triage failed: ${escHtml(err.message)}</span>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Triage →';
+  input.focus();
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = String(s || '');
+  return d.innerHTML;
+}
+
+// Update session time
+setInterval(() => {
+  document.getElementById('sessionLabel').textContent =
+    new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}, 1000);
+</script>
+</body>
+</html>

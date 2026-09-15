@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Install Campaign Planner — Digital Growth</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KT06C0P9Q3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KT06C0P9Q3');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b; --surface: #111113; --surface2: #18181c; --border: #2a2a30;
+    --accent: #00CDDB; --purple: #8B5CF6; --emerald: #10B981; --amber: #F59E0B;
+    --red: #EF4444; --rose: #D4718E; --text: #f0f0ee; --muted: #6b6b72; --dim: #a0a0a8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5; min-height: 100vh; }
+
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.2em; color: var(--accent); }
+  .title-main { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+  .title-sub { font-size: 0.6rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .badge { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.2rem 0.65rem; border: 1px solid var(--accent); color: var(--accent); font-family: 'DM Mono', monospace; background: rgba(0,205,219,0.08); }
+
+  .main { display: grid; grid-template-columns: 340px 1fr; gap: 1px; background: var(--border); min-height: calc(100vh - 62px); }
+
+  .left { background: var(--surface); padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; overflow-y: auto; }
+  .section-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-family: 'DM Mono', monospace; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); margin-bottom: 0.25rem; }
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field label { font-size: 0.72rem; color: var(--dim); font-weight: 500; }
+  select, input[type=text], input[type=number] { background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.78rem; padding: 0.55rem 0.75rem; outline: none; transition: border-color 0.2s; width: 100%; appearance: none; -webkit-appearance: none; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b72' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; }
+  select:focus, input:focus { border-color: var(--accent); }
+
+  /* Channel toggles */
+  .channels { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .channel-toggle { padding: 0.35rem 0.75rem; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; user-select: none; }
+  .channel-toggle.on { border-color: var(--accent); color: var(--accent); background: rgba(0,205,219,0.08); }
+
+  .run-btn { background: var(--accent); color: var(--bg); border: none; padding: 0.85rem; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.15em; cursor: pointer; width: 100%; transition: opacity 0.2s; font-weight: 700; }
+  .run-btn:hover { opacity: 0.85; }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* RIGHT */
+  .right { background: var(--bg); display: flex; flex-direction: column; }
+  .right-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .right-title { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* Summary metrics */
+  .summary-bar { display: grid; grid-template-columns: repeat(5,1fr); gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); }
+  .sum-card { background: var(--surface); padding: 0.85rem 1rem; }
+  .sum-label { font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 0.25rem; }
+  .sum-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; line-height: 1; color: var(--accent); }
+
+  /* Campaign plan area */
+  .plan-area { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+  .plan-empty { color: var(--muted); font-size: 0.75rem; text-align: center; padding: 5rem 2rem; font-style: italic; line-height: 1.9; }
+
+  /* Channel cards */
+  .channel-card { background: var(--surface); border: 1px solid var(--border); overflow: hidden; animation: fadeUp 0.4s ease forwards; opacity: 0; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  .channel-header { padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .channel-name-wrap { display: flex; align-items: center; gap: 0.75rem; }
+  .channel-icon { font-size: 1.2rem; }
+  .channel-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.05em; }
+  .channel-priority { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; font-family: 'DM Mono', monospace; padding: 0.15rem 0.5rem; border: 1px solid; }
+
+  .channel-body { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--border); }
+  .ch-section { background: var(--surface2); padding: 0.85rem 1rem; }
+  .ch-label { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 0.4rem; }
+  .ch-value { font-size: 0.75rem; color: var(--dim); line-height: 1.7; }
+  .ch-value.accent { color: var(--accent); }
+  .ch-value.gold { color: var(--amber); }
+
+  .msg-box { background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); padding: 0.6rem 0.75rem; font-size: 0.72rem; color: var(--text); line-height: 1.7; font-style: italic; margin-top: 0.35rem; }
+
+  /* Checklist */
+  .checklist-section { background: var(--surface); border: 1px solid var(--border); padding: 1.25rem; animation: fadeUp 0.4s ease 0.5s forwards; opacity: 0; }
+  .check-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-family: 'DM Mono', monospace; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .check-item { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.45rem 0.6rem; background: var(--surface2); border: 1px solid var(--border); font-size: 0.72rem; color: var(--dim); }
+  .check-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; margin-top: 4px; }
+  .check-dot.go { background: var(--emerald); }
+  .check-dot.warn { background: var(--amber); }
+
+  /* AI section */
+  .ai-section { background: var(--surface); border-top: 1px solid var(--border); padding: 1.25rem 1.5rem; }
+  .ai-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .ai-title { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-family: 'DM Mono', monospace; }
+  .ai-badge { font-size: 0.55rem; padding: 0.15rem 0.5rem; background: rgba(0,205,219,0.1); border: 1px solid rgba(0,205,219,0.3); color: var(--accent); font-family: 'DM Mono', monospace; }
+  .ai-output { font-size: 0.75rem; color: var(--dim); line-height: 1.8; }
+  .ai-bullet { display: flex; gap: 0.5rem; margin-bottom: 0.4rem; }
+  .ai-num { font-family: 'Bebas Neue', sans-serif; font-size: 0.9rem; color: var(--accent); flex-shrink: 0; line-height: 1.4; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) { .main { grid-template-columns: 1fr; } .summary-bar { grid-template-columns: 1fr 1fr; } .channel-body { grid-template-columns: 1fr; } .check-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <div class="logo">[ JF ]</div>
+    <div>
+      <div class="title-main">App Install Campaign Planner</div>
+      <div class="title-sub">App Acquisition · Mobile Growth · Channel Strategy</div>
+    </div>
+  </div>
+  <span class="badge">App Growth Tool</span>
+</div>
+
+<div class="main">
+  <div class="left">
+    <div>
+      <div class="section-label">// Campaign Goals</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="field">
+          <label>App Category</label>
+          <select id="appCat">
+            <option value="ecommerce">eCommerce / Shopping</option>
+            <option value="casino">Online Casino Gaming</option>
+            <option value="beauty">Beauty & Personal Care</option>
+            <option value="travel">Travel & Hospitality</option>
+            <option value="fitness">Health & Fitness</option>
+            <option value="food">Food & Delivery</option>
+            <option value="finance">Finance & Banking</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Install Target</label>
+          <select id="installTarget">
+            <option value="10k">10,000 installs</option>
+            <option value="50k" selected>50,000 installs</option>
+            <option value="100k">100,000 installs</option>
+            <option value="500k">500,000 installs</option>
+            <option value="1m">1M+ installs</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Campaign Timeframe</label>
+          <select id="timeframe">
+            <option value="2weeks">2 Weeks (Sprint)</option>
+            <option value="1month" selected>1 Month</option>
+            <option value="quarter">1 Quarter</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Primary Audience</label>
+          <select id="audience">
+            <option value="new">Net-new users (cold acquisition)</option>
+            <option value="existing" selected>Existing web customers (conversion)</option>
+            <option value="lapsed">Lapsed / re-engagement</option>
+            <option value="mixed">Mixed — all segments</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">// Channel Mix</div>
+      <div class="channels" id="channels">
+        <div class="channel-toggle on" data-channel="Paid Social (Meta/TikTok)" onclick="toggleChannel(this)">Paid Social</div>
+        <div class="channel-toggle on" data-channel="Email" onclick="toggleChannel(this)">Email</div>
+        <div class="channel-toggle on" data-channel="Push Notification" onclick="toggleChannel(this)">Push</div>
+        <div class="channel-toggle on" data-channel="Web Smart Banner" onclick="toggleChannel(this)">Web Banner</div>
+        <div class="channel-toggle" data-channel="SMS / Text" onclick="toggleChannel(this)">SMS</div>
+        <div class="channel-toggle" data-channel="In-Store QR Code" onclick="toggleChannel(this)">In-Store QR</div>
+        <div class="channel-toggle" data-channel="Affiliate / Influencer" onclick="toggleChannel(this)">Affiliate</div>
+        <div class="channel-toggle" data-channel="Apple Search Ads / Google UAC" onclick="toggleChannel(this)">Search Ads</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">// Budget & Constraints</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="field">
+          <label>Budget Range</label>
+          <select id="budget">
+            <option value="small">Under $25K</option>
+            <option value="medium" selected>$25K – $100K</option>
+            <option value="large">$100K – $500K</option>
+            <option value="enterprise">$500K+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Primary Install Incentive</label>
+          <select id="incentive">
+            <option value="discount">First in-app purchase discount</option>
+            <option value="points">Bonus loyalty points</option>
+            <option value="exclusive">Exclusive app-only content</option>
+            <option value="none">Feature-led (no incentive)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="run-btn" id="runBtn" onclick="generatePlan()">Generate Campaign Plan →</button>
+  </div>
+
+  <div class="right">
+    <div class="right-header">
+      <span class="right-title">// Channel-by-Channel Campaign Plan</span>
+      <span id="planLabel" style="font-size:0.6rem;color:var(--muted);font-family:'DM Mono',monospace;">Configure and generate</span>
+    </div>
+
+    <div class="summary-bar" id="summaryBar" style="display:none;">
+      <div class="sum-card"><div class="sum-label">Channels Active</div><div class="sum-val" id="sChannels" style="color:var(--accent);">—</div></div>
+      <div class="sum-card"><div class="sum-label">Install Target</div><div class="sum-val" id="sTarget" style="color:var(--emerald);">—</div></div>
+      <div class="sum-card"><div class="sum-label">Est. Blended CPI</div><div class="sum-val" id="sCpi" style="color:var(--amber);">—</div></div>
+      <div class="sum-card"><div class="sum-label">Timeframe</div><div class="sum-val" id="sTime" style="color:var(--dim);">—</div></div>
+      <div class="sum-card"><div class="sum-label">Top Channel</div><div class="sum-val" id="sTop" style="font-size:0.85rem;color:var(--accent);">—</div></div>
+    </div>
+
+    <div class="plan-area" id="planArea">
+      <div class="plan-empty">Select your channels, set your install target, and click Generate to receive a channel-by-channel app install campaign plan with messaging, CPI estimates, and a launch readiness checklist.</div>
+    </div>
+
+    <div class="ai-section" id="aiSection" style="display:none;">
+      <div class="ai-header">
+        <span class="ai-title">// AI Campaign Strategy</span>
+        <span class="ai-badge">Claude · Generated</span>
+      </div>
+      <div class="ai-output" id="aiOutput"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WORKER = 'https://claude-proxy.jasoncharlesfrye.workers.dev';
+
+function toggleChannel(el) { el.classList.toggle('on'); }
+
+function getActiveChannels() {
+  return Array.from(document.querySelectorAll('.channel-toggle.on')).map(c => c.dataset.channel);
+}
+
+const CHANNEL_ICONS = {
+  'Paid Social (Meta/TikTok)': '📱',
+  'Email': '✉️',
+  'Push Notification': '🔔',
+  'Web Smart Banner': '🌐',
+  'SMS / Text': '💬',
+  'In-Store QR Code': '📍',
+  'Affiliate / Influencer': '⭐',
+  'Apple Search Ads / Google UAC': '🔍',
+};
+
+async function generatePlan() {
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+
+  const channels = getActiveChannels();
+  if (!channels.length) {
+    alert('Please select at least one channel.');
+    btn.disabled = false;
+    btn.textContent = 'Generate Campaign Plan →';
+    return;
+  }
+
+  const appCat = document.getElementById('appCat').value;
+  const target = document.getElementById('installTarget').value;
+  const timeframe = document.getElementById('timeframe').value;
+  const audience = document.getElementById('audience').value;
+  const budget = document.getElementById('budget').value;
+  const incentive = document.getElementById('incentive').value;
+
+  const targetMap = { '10k': '10,000', '50k': '50,000', '100k': '100,000', '500k': '500,000', '1m': '1M+' };
+  const timeMap = { '2weeks': '2 weeks', '1month': '1 month', 'quarter': '1 quarter' };
+  const budgetMap = { small: 'under $25K', medium: '$25K–$100K', large: '$100K–$500K', enterprise: '$500K+' };
+  const audienceMap = { new: 'net-new cold acquisition', existing: 'existing web customers', lapsed: 'lapsed/re-engagement', mixed: 'all segments' };
+  const incentiveMap = { discount: 'first in-app purchase discount', points: 'bonus loyalty points', exclusive: 'exclusive app-only content', none: 'feature-led (no incentive)' };
+
+  document.getElementById('planLabel').textContent = `${targetMap[target]} installs · ${channels.length} channels`;
+  document.getElementById('planArea').innerHTML = '<div class="plan-empty"><span class="spin"></span> Generating campaign plan...</div>';
+  document.getElementById('summaryBar').style.display = 'none';
+  document.getElementById('aiSection').style.display = 'none';
+
+  const chList = channels.join(', ');
+  const prompt = `You are a mobile growth marketing strategist. Generate an app install campaign plan.
+App: ${appCat} | Target: ${targetMap[target]} | Time: ${timeMap[timeframe]} | Budget: ${budgetMap[budget]} | Audience: ${audienceMap[audience]} | Incentive: ${incentiveMap[incentive]}
+Channels: ${chList}
+
+Reply using ONLY these exact labels, one per line. For each active channel repeat the CHANNEL block. No extra text.
+
+BLENDED_CPI: $X.XX
+TOP_CHANNEL: channel name
+BIGGEST_RISK: one sentence
+QUICK_WIN: one sentence
+INSIGHT_1: one sentence
+INSIGHT_2: one sentence
+INSIGHT_3: one sentence
+CHECKLIST_1: item | ready
+CHECKLIST_2: item | ready
+CHECKLIST_3: item | attention
+CHECKLIST_4: item | ready
+CHECKLIST_5: item | attention
+
+For each channel write:
+CH_NAME: channel name
+CH_PRIORITY: Must-Have
+CH_BUDGET: 35% of budget
+CH_CPI: $1.50
+CH_INSTALLS: 18000
+CH_HOOK: core message in one sentence
+CH_FORMAT: creative format
+CH_COPY: example ad copy here
+CH_METRIC_1: first metric
+CH_METRIC_2: second metric
+CH_TIP: one tactical tip
+CH_END`;
+
+  try {
+    const res = await fetch(WORKER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1500, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'API error');
+    const text = data.content.map(b => b.text || '').join('').trim();
+
+    function val(label) {
+      const m = text.match(new RegExp('^' + label + ':\\s*(.+)', 'm'));
+      return m ? m[1].trim() : '';
+    }
+
+    // Parse channel blocks between CH_NAME and CH_END
+    const chBlocks = text.split('CH_END').filter(b => b.includes('CH_NAME:'));
+    const parsedChannels = chBlocks.map(b => {
+      function cv(label) {
+        const m = b.match(new RegExp(label + ':\\s*(.+)'));
+        return m ? m[1].trim() : '';
+      }
+      return {
+        channel: cv('CH_NAME'), priority: cv('CH_PRIORITY'), budgetAllocation: cv('CH_BUDGET'),
+        estimatedCpi: cv('CH_CPI'), estimatedInstalls: cv('CH_INSTALLS'),
+        messagingHook: cv('CH_HOOK'), creativeFormat: cv('CH_FORMAT'), sampleCopy: cv('CH_COPY'),
+        keyMetrics: [cv('CH_METRIC_1'), cv('CH_METRIC_2')].filter(Boolean),
+        launchTip: cv('CH_TIP')
+      };
+    }).filter(c => c.channel);
+
+    // Parse checklist
+    const checklist = [];
+    for (let i = 1; i <= 10; i++) {
+      const v = val('CHECKLIST_' + i);
+      if (!v) break;
+      const parts = v.split('|');
+      checklist.push({ item: parts[0].trim(), status: (parts[1] || 'ready').trim() });
+    }
+
+    const plan = {
+      blendedCpi: val('BLENDED_CPI'), topChannel: val('TOP_CHANNEL'),
+      biggestRisk: val('BIGGEST_RISK'), quickWin: val('QUICK_WIN'),
+      strategyInsights: [val('INSIGHT_1'), val('INSIGHT_2'), val('INSIGHT_3')].filter(Boolean),
+      channels: parsedChannels, launchChecklist: checklist
+    };
+    if (!plan.channels.length) throw new Error('Could not parse channel plan. Please try again.');
+    renderPlan(plan, target, targetMap, timeframe, timeMap);
+
+  } catch(err) {
+    document.getElementById('planArea').innerHTML = `<div style="color:var(--red);padding:2rem;font-size:0.75rem;">Error: ${escHtml(err.message)}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Generate Campaign Plan →';
+}
+
+function renderPlan(plan, target, targetMap, timeframe, timeMap) {
+  const area = document.getElementById('planArea');
+  area.innerHTML = '';
+
+  const priorityColors = { 'Must-Have': 'var(--red)', 'High': 'var(--amber)', 'Medium': 'var(--accent)', 'Test': 'var(--muted)' };
+
+  plan.channels.forEach((ch, i) => {
+    const card = document.createElement('div');
+    card.className = 'channel-card';
+    card.style.animationDelay = (i * 0.1) + 's';
+    const icon = CHANNEL_ICONS[ch.channel] || '📡';
+    const pc = priorityColors[ch.priority] || 'var(--muted)';
+
+    card.innerHTML = `
+      <div class="channel-header">
+        <div class="channel-name-wrap">
+          <span class="channel-icon">${icon}</span>
+          <span class="channel-name">${escHtml(ch.channel)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <span style="font-size:0.72rem;color:var(--accent);font-family:'DM Mono',monospace;">${escHtml(ch.budgetAllocation || '')}</span>
+          <span class="channel-priority" style="border-color:${pc};color:${pc};">${escHtml(ch.priority)}</span>
+        </div>
+      </div>
+      <div class="channel-body">
+        <div class="ch-section">
+          <div class="ch-label">Performance Estimates</div>
+          <div style="display:flex;flex-direction:column;gap:0.3rem;">
+            <div><span style="font-size:0.6rem;color:var(--muted);font-family:'DM Mono',monospace;">CPI · </span><span class="ch-value accent">${escHtml(ch.estimatedCpi || '—')}</span></div>
+            <div><span style="font-size:0.6rem;color:var(--muted);font-family:'DM Mono',monospace;">Installs · </span><span class="ch-value accent">${escHtml(ch.estimatedInstalls || '—')}</span></div>
+            <div style="margin-top:0.4rem;">${(ch.keyMetrics||[]).map(m => `<div style="font-size:0.65rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:0.15rem;">✓ ${escHtml(m)}</div>`).join('')}</div>
+          </div>
+        </div>
+        <div class="ch-section">
+          <div class="ch-label">Messaging & Creative</div>
+          <div class="ch-value" style="margin-bottom:0.35rem;">${escHtml(ch.messagingHook || '')}</div>
+          <div style="font-size:0.62rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:0.3rem;">Format: ${escHtml(ch.creativeFormat || '')}</div>
+          ${ch.sampleCopy ? `<div class="msg-box">"${escHtml(ch.sampleCopy)}"</div>` : ''}
+        </div>
+        <div class="ch-section">
+          <div class="ch-label">Launch Tip</div>
+          <div class="ch-value" style="color:var(--accent);">${escHtml(ch.launchTip || '')}</div>
+        </div>
+      </div>`;
+
+    area.appendChild(card);
+  });
+
+  // Checklist
+  if (plan.launchChecklist?.length) {
+    const cl = document.createElement('div');
+    cl.className = 'checklist-section';
+    cl.innerHTML = `<div class="check-label">// Launch Readiness Checklist</div>
+      <div class="check-grid">${plan.launchChecklist.map(item =>
+        `<div class="check-item">
+          <div class="check-dot ${item.status === 'ready' ? 'go' : 'warn'}"></div>
+          <span>${escHtml(item.item)}</span>
+        </div>`
+      ).join('')}</div>`;
+    area.appendChild(cl);
+  }
+
+  // Summary bar
+  document.getElementById('sChannels').textContent = plan.channels.length;
+  document.getElementById('sTarget').textContent = targetMap[target];
+  document.getElementById('sCpi').textContent = plan.blendedCpi || '—';
+  document.getElementById('sTime').textContent = timeMap[timeframe];
+  document.getElementById('sTop').textContent = plan.topChannel || '—';
+  document.getElementById('summaryBar').style.display = 'grid';
+
+  // AI insights
+  const aiSection = document.getElementById('aiSection');
+  const aiOutput = document.getElementById('aiOutput');
+  aiSection.style.display = 'block';
+  let html = (plan.strategyInsights || []).map((ins, i) =>
+    `<div class="ai-bullet"><span class="ai-num">${i+1}</span><span>${escHtml(ins)}</span></div>`
+  ).join('');
+  if (plan.biggestRisk) html += `<div style="margin-top:0.5rem;padding:0.5rem 0.75rem;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-left:2px solid var(--red);font-size:0.72rem;color:#fca5a5;"><strong style="font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--red);font-family:'DM Mono',monospace;">Biggest Risk</strong><br>${escHtml(plan.biggestRisk)}</div>`;
+  if (plan.quickWin) html += `<div style="margin-top:0.4rem;padding:0.5rem 0.75rem;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-left:2px solid var(--emerald);font-size:0.72rem;color:#6ee7b7;"><strong style="font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--emerald);font-family:'DM Mono',monospace;">First 48 Hours</strong><br>${escHtml(plan.quickWin)}</div>`;
+  aiOutput.innerHTML = html;
+}
+
+function escHtml(s) { const d = document.createElement('div'); d.textContent = String(s||''); return d.innerHTML; }
+</script>
+</body>
+</html>

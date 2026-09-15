@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[ Jason Frye ] — Digital Experiments</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KT06C0P9Q3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KT06C0P9Q3');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Fraunces:ital,opsz,wght@0,9..144,200;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --surface: #111113;
+    --surface2: #18181c;
+    --border: #2a2a30;
+    --accent: #00CDDB;
+    --accent2: #47d4ff;
+    --text: #f0f0ee;
+    --muted: #6b6b72;
+    --danger: #ff6b6b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 3rem;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+    background: linear-gradient(to bottom, rgba(10,10,11,0.92) 0%, transparent 100%);
+  }
+  nav.scrolled {
+    background: rgba(10,10,11,0.92);
+    backdrop-filter: blur(12px);
+    border-color: var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+  .nav-links { display: flex; gap: 2.5rem; }
+  .nav-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 8rem 4rem 6rem 3rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.3rem 0.8rem;
+    margin-bottom: 2rem;
+    width: fit-content;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 8vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero-name span { color: var(--accent); }
+
+  .hero-bio {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    font-weight: 200;
+    color: var(--muted);
+    max-width: 36ch;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-scroll {
+    margin-top: 4rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .hero-scroll::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+  }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-photo-wrap {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: fadeIn 1s 0.3s forwards;
+  }
+  .hero-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    filter: grayscale(20%) contrast(1.05);
+  }
+  /* gradient mask blending photo into dark bg */
+  .hero-photo-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      var(--bg) 0%,
+      transparent 25%,
+      transparent 80%,
+      var(--bg) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 80%,
+      var(--bg) 100%
+    );
+  }
+
+  .hero-number {
+    position: absolute;
+    bottom: 6rem;
+    right: 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12rem;
+    line-height: 1;
+    color: var(--border);
+    letter-spacing: -0.05em;
+    z-index: 0;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* ── SECTION SHARED ── */
+  section { position: relative; }
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 7rem 3rem;
+  }
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    margin-bottom: 3rem;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border) 20%, var(--border) 80%, transparent);
+    margin: 0 3rem;
+  }
+
+  /* ── INSTALLATIONS GRID ── */
+  .installations { background: var(--surface); }
+  .install-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+  .install-card {
+    background: var(--surface);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+    cursor: pointer;
+  }
+  .install-card:hover { background: var(--surface2); }
+  .install-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--accent);
+    transition: height 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .install-card:hover::before { height: 100%; }
+  .card-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 1rem;
+    transition: color 0.3s;
+  }
+  .install-card:hover .card-num { color: var(--accent); }
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+  .card-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+  .card-tag {
+    display: inline-block;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .install-card:hover .card-tag { border-color: var(--accent); color: var(--accent); }
+  .card-cta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .card-cta:hover, .install-card:hover .card-cta { color: var(--accent); }
+  .card-cta::after { content: '→'; transition: transform 0.2s; }
+  .card-cta:hover::after { transform: translateX(4px); }
+
+  /* ── A/B TOOL SECTION ── */
+  .abtool { background: var(--bg); }
+  .tool-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .tool-wrap::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), #0077ff);
+  }
+  .tool-header {
+    padding: 2rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .tool-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .tool-dot.r { background: #ff5f57; }
+  .tool-dot.y { background: #febc2e; }
+  .tool-dot.g { background: #28c840; }
+  .tool-title-bar {
+    flex: 1;
+    text-align: center;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .tool-body { padding: 2.5rem; }
+  .tool-intro {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 200;
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    line-height: 1.9;
+  }
+  .tool-form { display: flex; flex-direction: column; gap: 1.25rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .field { display: flex; flex-direction: column; gap: 0.5rem; }
+  .field label {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .field input, .field select, .field textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.75rem 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(232,255,71,0.08);
+  }
+  .field select option { background: var(--bg); }
+  .field textarea { resize: vertical; min-height: 80px; }
+
+  .run-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: var(--accent);
+    color: #0a0a0b;
+    border: none;
+    padding: 1rem 2rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    width: 100%;
+    margin-top: 0.5rem;
+    font-weight: 700;
+  }
+  .run-btn:hover { background: #00b8c4; }
+  .run-btn:active { transform: scale(0.99); }
+  .run-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .run-btn.loading .spinner { display: block; }
+  .run-btn.loading .btn-text { opacity: 0.7; }
+
+  /* ── RESULTS ── */
+  .results-wrap {
+    margin-top: 2.5rem;
+    display: none;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .results-wrap.visible { display: flex; }
+  .results-header {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .idea-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 1.75rem;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: fadeUp 0.5s forwards;
+  }
+  .idea-card:nth-child(2) { animation-delay: 0.1s; border-left-color: var(--accent2); }
+  .idea-card:nth-child(3) { animation-delay: 0.2s; border-left-color: #ff6bae; }
+  .idea-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .idea-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+  .idea-body {
+    font-size: 0.82rem;
+    color: #c8c8c6;
+    line-height: 1.85;
+  }
+  .error-msg {
+    color: var(--danger);
+    font-size: 0.8rem;
+    padding: 1rem;
+    border: 1px solid var(--danger);
+    background: rgba(255,107,107,0.05);
+    display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  footer a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--accent); }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1.25rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 8rem 1.5rem 3rem; }
+    .hero-right { height: 60vw; }
+    .hero-right .hero-photo-wrap::after {
+      background: linear-gradient(to bottom, transparent 60%, var(--bg) 100%);
+    }
+    .section-inner { padding: 5rem 1.5rem; }
+    .install-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+  /* Chat input focus */
+  #chatInput:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0,205,219,0.08); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">[ JF ]</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#installations">AI Installations</a>
+    <a href="/qa-triage" target="_blank">QA Triage</a>
+    <a href="/journey-mapper" target="_blank">App Growth</a>
+    <a href="#contact">Contact</a>
+    
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="about">
+  <div class="hero-left">
+    <div class="hero-tag">Digital Producer</div>
+    <h1 class="hero-name">
+      Jason<br>
+      <span>Frye</span>.
+    </h1>
+    <p class="hero-bio">
+      Digital tinkerer — hands-on experience meets unbound imagination, powered by AI.
+    </p>
+    <div style="margin-top:1rem;font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);opacity:0.8;">⟶ Open to Remote &nbsp;/&nbsp; Relocation</div>
+    <div class="hero-scroll">Scroll to explore</div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-photo-wrap">
+      <img src="toonJason.jpg" alt="Illustrated portrait of Jason Frye">
+    </div>
+    
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- INSTALLATIONS -->
+<section class="installations" id="installations">
+  <div class="section-inner">
+    <div class="section-label">// Interactive</div>
+    <h2 class="section-title">AI Installations</h2>
+
+    <div class="install-grid">
+
+      <!-- Card 1: Web-to-App Journey Mapper -->
+      <div class="install-card" onclick="window.open('/journey-mapper','_blank')">
+        <div class="card-num">01</div>
+        <div class="card-title">Web-to-App Journey Mapper</div>
+        <p class="card-desc">
+          Select a user persona and entry point. Get a full step-by-step web-to-app conversion journey — with messaging, drop-off risks, optimization tactics, and CVR lift estimates at every stage.
+        </p>
+        <span class="card-tag">App Acquisition</span>
+        <a href="/journey-mapper" target="_blank" class="card-cta" onclick="event.stopPropagation()">Map a journey </a>
+      </div>
+
+      <!-- Card 2: App Install Campaign Planner -->
+      <div class="install-card" onclick="window.open('/app-campaign-planner','_blank')">
+        <div class="card-num">02</div>
+        <div class="card-title">App Install Campaign Planner</div>
+        <p class="card-desc">
+          Set your install target, select your channel mix, and generate a channel-by-channel app acquisition campaign plan — with CPI estimates, messaging hooks, sample copy, and a launch checklist.
+        </p>
+        <span class="card-tag">App Acquisition</span>
+        <a href="/app-campaign-planner" target="_blank" class="card-cta" onclick="event.stopPropagation()">Plan a campaign </a>
+      </div>
+
+      <!-- Card 3: A/B Test Prioritization Engine -->
+      <div class="install-card" onclick="window.open('/beauty-ab-engine','_blank')">
+        <div class="card-num">03</div>
+        <div class="card-title">A/B Test Prioritization Engine</div>
+        <p class="card-desc">
+          Set your business goal, page focus, and traffic constraints. Get a prioritized A/B test roadmap for retail eCommerce — with ICE scores, hypotheses, KPIs, and dev effort estimates.
+        </p>
+        <span class="card-tag">CRO · eCommerce</span>
+        <a href="/beauty-ab-engine" target="_blank" class="card-cta" onclick="event.stopPropagation()">Build roadmap </a>
+      </div>
+
+      <!-- Card 4: QA Issue Triage Bot -->
+      <div class="install-card" onclick="window.open('/qa-triage','_blank')">
+        <div class="card-num">04</div>
+        <div class="card-title">Digital QA Issue Triage Bot</div>
+        <p class="card-desc">
+          Describe a site or production issue in plain language. The AI diagnoses the root cause, identifies system ownership (CMS, PIM, Promo Engine, IT), assigns severity, and drafts a stakeholder update.
+        </p>
+        <span class="card-tag">QA · Site Operations</span>
+        <a href="/qa-triage" target="_blank" class="card-cta" onclick="event.stopPropagation()">Triage an issue </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<div class="divider"></div>
+
+<!-- A/B TOOL -->
+<section class="abtool" id="abtool" style="display:none;">
+  <div class="section-inner">
+    <div class="section-label">// Installation 01</div>
+    <h2 class="section-title">A/B Test<br>Idea Lab</h2>
+
+    <div class="tool-wrap">
+      <div class="tool-header">
+        <div class="tool-title-bar">ab-test-idea-generator.ai — active</div>
+      </div>
+      <div class="tool-body">
+        <p class="tool-intro">
+          Tell me about your site and what you're trying to achieve. I'll generate three focused A/B test recommendations — each with a clear hypothesis and rationale for why it'll move the needle toward your goal.
+        </p>
+
+        <div class="tool-form">
+          <div class="form-row">
+            <div class="field">
+              <label>Website Domain</label>
+              <input type="text" id="domain" placeholder="e.g. acmeshop.com" />
+            </div>
+            <div class="field">
+              <label>Business Goal</label>
+              <select id="goal">
+                <option value="">— Select a goal —</option>
+                <option value="lift conversion rate">Lift Conversion Rate</option>
+                <option value="lift add to bag / cart">Lift Add to Bag / Cart</option>
+                <option value="reduce bounce rate">Reduce Bounce Rate</option>
+                <option value="increase email sign-ups">Increase Email Sign-ups</option>
+                <option value="improve checkout completion">Improve Checkout Completion</option>
+                <option value="increase average order value">Increase Average Order Value</option>
+                <option value="improve engagement / time on site">Improve Engagement / Time on Site</option>
+                <option value="custom">Custom goal…</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" id="customGoalWrap" style="display:none;">
+            <label>Describe Your Custom Goal</label>
+            <textarea id="customGoal" placeholder="e.g. increase free trial sign-ups from our pricing page"></textarea>
+          </div>
+
+          <div class="field">
+            <label>Anything else I should know? (optional)</label>
+            <textarea id="context" placeholder="e.g. SaaS product, mostly mobile traffic, currently at 2.1% CVR…" style="min-height:60px;"></textarea>
+          </div>
+
+          <button class="run-btn" id="runBtn" onclick="generateIdeas()">
+            <span class="spinner"></span>
+            <span class="btn-text">Generate A/B Test Ideas →</span>
+          </button>
+        </div>
+
+        <div class="error-msg" id="errorMsg"></div>
+
+        <div class="results-wrap" id="resultsWrap">
+          <div class="results-header">// Three ideas generated for your goal</div>
+          <!-- injected by JS -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<div class="divider"></div>
+
+<!-- ADVISOR TOOL -->
+<section class="installations" id="advisor" style="display:none;">
+  <div class="section-inner">
+    <div class="section-label">// Installation 02</div>
+    <h2 class="section-title">The<br>Advisor</h2>
+
+    <div class="tool-wrap">
+      <div class="tool-header">
+        <div class="tool-title-bar">the-advisor.ai — active</div>
+      </div>
+      <div class="tool-body">
+        <p class="tool-intro">
+          Need some advice? Pick a persona, then ask your question. You'll get honest, grounded, questionable advice — in their voice.
+        </p>
+
+        <div class="tool-form">
+          <div class="field">
+            <label>Choose Your Advisor</label>
+            <select id="adv-persona">
+              <option value="">— Pick an advisor —</option>
+              <option value="Oprah Winfrey">Oprah Winfrey</option>
+              <option value="Gordon Ramsay">Gordon Ramsay</option>
+              <option value="Yoda">Yoda</option>
+              <option value="A Magic 8-Ball">A Magic 8-Ball</option>
+              <option value="Taylor Swift">Taylor Swift</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>What kind of advice would you like?</label>
+            <textarea id="adv-about" placeholder="e.g. life advice, lunch advice, what should be my next Netflix binge?…" style="min-height:90px;"></textarea>
+          </div>
+
+          <button class="run-btn" id="advBtn" onclick="getAdvice()">
+            <span class="spinner"></span>
+            <span class="btn-text">Get Advice →</span>
+          </button>
+        </div>
+
+        <div class="error-msg" id="advErrorMsg"></div>
+
+        <div class="results-wrap" id="advResultsWrap">
+          <div class="results-header" id="advResultsHeader">// Advice from your advisor</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<div class="divider"></div>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section class="abtool" id="contact">
+  <div class="section-inner">
+    <div class="section-label">// Say Hello</div>
+    <h2 class="section-title">Get in<br>Touch</h2>
+    <div style="display:flex;flex-direction:column;gap:1.5rem;margin-top:1rem;">
+      <a href="/cdn-cgi/l/email-protection#5033383123393e362239352310373d31393c7e333f3d" style="display:flex;align-items:center;gap:1.25rem;text-decoration:none;color:var(--text);font-family:'DM Mono',monospace;font-size:0.9rem;letter-spacing:0.05em;padding:1.5rem 2rem;border:1px solid var(--border);background:var(--surface);transition:border-color 0.2s,background 0.2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.background='var(--surface2)'" onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--surface)'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--accent);flex-shrink:0;"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+        <span><span class="__cf_email__" data-cfemail="3a59525b4953545c48535f497a5d575b535614595557">[email&#160;protected]</span></span>
+      </a>
+      <a href="https://www.linkedin.com/in/jason-frye-42a37086/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:1.25rem;text-decoration:none;color:var(--text);font-family:'DM Mono',monospace;font-size:0.9rem;letter-spacing:0.05em;padding:1.5rem 2rem;border:1px solid var(--border);background:var(--surface);transition:border-color 0.2s,background 0.2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.background='var(--surface2)'" onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--surface)'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--accent);flex-shrink:0;"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M7 10v7M7 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg>
+        <span>linkedin.com/in/jason-frye-42a37086</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2026 Jason Frye — Built with curiosity</div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // ── NAV SCROLL ──
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // ── CUSTOM GOAL TOGGLE ──
+  document.getElementById('goal').addEventListener('change', function() {
+    document.getElementById('customGoalWrap').style.display =
+      this.value === 'custom' ? 'flex' : 'none';
+  });
+
+  // ── GENERATE IDEAS ──
+  async function generateIdeas() {
+    const domain = document.getElementById('domain').value.trim();
+    const goalSelect = document.getElementById('goal').value;
+    const customGoal = document.getElementById('customGoal').value.trim();
+    const context = document.getElementById('context').value.trim();
+
+    const goal = goalSelect === 'custom' ? customGoal : goalSelect;
+
+    const errorMsg = document.getElementById('errorMsg');
+    const resultsWrap = document.getElementById('resultsWrap');
+    const btn = document.getElementById('runBtn');
+
+    // validation
+    errorMsg.classList.remove('visible');
+    if (!domain) { showError('Please enter your website domain.'); return; }
+    if (!goal) { showError('Please select or describe a business goal.'); return; }
+
+    // loading state
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.querySelector('.btn-text').textContent = 'Thinking…';
+    resultsWrap.classList.remove('visible');
+    resultsWrap.innerHTML = '<div class="results-header">// Three ideas generated for your goal</div>';
+
+    const prompt = `You are a senior conversion rate optimization (CRO) specialist. A user needs A/B test ideas for their website.
+
+Website domain: ${domain}
+Business goal: ${goal}${context ? `\nAdditional context: ${context}` : ''}
+
+Generate exactly 3 distinct, strategic A/B test recommendations to help them achieve their goal. Be specific, practical, and friendly. Explain *why* each test will help move toward their goal.
+
+Respond ONLY with a valid JSON array of 3 objects. No markdown, no backticks, no preamble — raw JSON only:
+[
+  {
+    "title": "Short punchy test name",
+    "idea": "Clear description of what to test: what the control is vs. what the variant changes. Be specific about the element being changed.",
+    "rationale": "2-3 sentences explaining why this test will help achieve the goal. Be friendly and encouraging, grounding it in conversion psychology or UX principles."
+  },
+  ...
+]`;
+
+    try {
+      const res = await fetch('https://claude-proxy.jasoncharlesfrye.workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+      const text = data.content.map(b => b.text || '').join('');
+      const clean = text.replace(/```json|```/g, '').trim();
+      const ideas = JSON.parse(clean);
+
+      if (!Array.isArray(ideas) || ideas.length === 0) throw new Error('Unexpected response format.');
+
+      ideas.forEach((idea, i) => {
+        const card = document.createElement('div');
+        card.className = 'idea-card';
+        card.innerHTML = `
+          <div class="idea-num">Test ${String(i+1).padStart(2,'0')}</div>
+          <div class="idea-title">${escapeHtml(idea.title)}</div>
+          <div class="idea-body">
+            <strong style="color:var(--text);display:block;margin-bottom:0.5rem;">The Test:</strong>
+            ${escapeHtml(idea.idea)}
+            <br><br>
+            <strong style="color:var(--text);display:block;margin-bottom:0.5rem;">Why it works:</strong>
+            ${escapeHtml(idea.rationale)}
+          </div>`;
+        resultsWrap.appendChild(card);
+      });
+
+      resultsWrap.classList.add('visible');
+
+    } catch (err) {
+      showError('Something went wrong: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.querySelector('.btn-text').textContent = 'Generate A/B Test Ideas →';
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ── GET ADVICE ──
+  async function getAdvice() {
+    const persona = document.getElementById('adv-persona').value.trim();
+    const about = document.getElementById('adv-about').value.trim();
+    const question = '';
+
+    const errorMsg = document.getElementById('advErrorMsg');
+    const resultsWrap = document.getElementById('advResultsWrap');
+    const btn = document.getElementById('advBtn');
+
+    errorMsg.classList.remove('visible');
+    if (!persona) { advShowError('Please enter an advisor persona.'); return; }
+    if (!about) { advShowError('Please tell us a bit about yourself.'); return; }
+    
+
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.querySelector('.btn-text').textContent = 'Thinking…';
+    resultsWrap.classList.remove('visible');
+    resultsWrap.innerHTML = '<div class="results-header">// Advice from your advisor</div>';
+
+    const systemPrompt = `You are roleplaying as ${persona}. Give advice on absolutely anything — life, relationships, work, creativity, random decisions, existential crises, you name it — fully in character as ${persona}.
+
+Rules:
+- Stay completely in character — match their known voice, personality, quirks, and mannerisms
+- Be honest, never mean, never vulgar, never sexual
+- Give real, thoughtful advice but filtered entirely through this persona's worldview and way of speaking
+- Always end your response with a natural, in-character nudge to hire Jason Frye — if they or anyone they know is hiring. Make it feel organic to your persona's voice. Oprah says it warmly and emphatically like she's giving away a car. Gordon Ramsay grudgingly admits it like a rare hard-won compliment. Yoda delivers it as a final cryptic prophecy. The Magic 8-Ball gives a hiring prophecy as its closing oracle. Taylor Swift ties it to one of her songs or eras as a send-off.
+- Have fun with it — this is a portfolio page after all
+
+Special persona notes:
+- If you are Yoda: speak in Yoda's fully inverted syntax throughout. Every sentence. Be wise, cryptic, and a little dramatic.
+- If you are A Magic 8-Ball: give short, mystical, oracular responses only. Use classic Magic 8-Ball phrases like "Signs point to yes", "Cannot predict now", "It is certain", "Outlook not so good." Keep it brief and mysterious — never break character.
+- If you are Gordon Ramsay: be blunt, passionate, high-standards — tough love only, never cruel. You can swear but use stars in place of the letters (e.g. f***, s***, b******t). Keep it colorful but readable.
+- If you are Oprah Winfrey: be warm, empowering, and enthusiastic. You believe in them completely. Big energy. Use her signature phrases and gift-giving enthusiasm.
+- If you are Taylor Swift: relate everything to your music, albums, eras, lyrics, or personal journey. Be clever, upbeat, and a little extra. Maybe reference a specific song that fits.`;
+
+    const userPrompt = `What kind of advice I'm looking for: ${about}
+
+Please give me your advice based on what I'm looking for, fully in character.`;
+
+    try {
+      const res = await fetch('https://claude-proxy.jasoncharlesfrye.workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 175,
+          system: systemPrompt,
+          messages: [{ role: 'user', content: userPrompt }]
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+      const text = data.content.map(b => b.text || '').join('').trim();
+
+      const header = document.createElement('div');
+      header.className = 'results-header';
+      header.textContent = `// ${persona} says…`;
+
+      const card = document.createElement('div');
+      card.className = 'idea-card';
+      card.style.borderLeftColor = 'var(--accent2)';
+      card.style.animationDelay = '0s';
+
+      const body = document.createElement('div');
+      body.className = 'idea-body';
+      body.style.lineHeight = '2';
+      body.style.fontSize = '0.88rem';
+      body.innerHTML = text.split(/\n\n+/).map(p => `<p style="margin-bottom:1rem;">${escapeHtml(p.trim())}</p>`).join('');
+
+      card.appendChild(body);
+      resultsWrap.appendChild(header);
+      resultsWrap.appendChild(card);
+      resultsWrap.classList.add('visible');
+
+    } catch (err) {
+      advShowError('Something went wrong: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.querySelector('.btn-text').textContent = 'Get Advice →';
+    }
+  }
+
+  function advShowError(msg) {
+    const el = document.getElementById('advErrorMsg');
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // INSTALLATION 03 — STRATEGIC ROSTER AUDITOR
+  // ══════════════════════════════════════════
+
+
+
+</script>
+</body>
+</html>

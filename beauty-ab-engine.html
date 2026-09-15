@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eCommerce A/B Test Prioritization Engine — Retail Digital</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KT06C0P9Q3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KT06C0P9Q3');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #0a0a0b;
+    --surface: #111113;
+    --surface2:#18181c;
+    --border:  #2a2a30;
+    --accent:  #C8A96E;
+    --rose:    #D4718E;
+    --emerald: #10B981;
+    --amber:   #F59E0B;
+    --red:     #EF4444;
+    --text:    #f0f0ee;
+    --muted:   #6b6b72;
+    --dim:     #a0a0a8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.2em; color: var(--accent); }
+  .title-block { display: flex; flex-direction: column; }
+  .title-main { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+  .title-sub { font-size: 0.6rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .badge { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.2rem 0.65rem; border: 1px solid var(--rose); color: var(--rose); font-family: 'DM Mono', monospace; background: rgba(212,113,142,0.08); }
+
+  /* LAYOUT */
+  .main { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 62px); gap: 1px; background: var(--border); }
+
+  /* LEFT PANEL */
+  .left { background: var(--surface); padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; overflow-y: auto; }
+  .section-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-family: 'DM Mono', monospace; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); margin-bottom: 0.25rem; }
+
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field label { font-size: 0.72rem; color: var(--dim); font-weight: 500; }
+  select, input[type=text], input[type=number] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    padding: 0.55rem 0.75rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b72' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; }
+  select:focus, input:focus { border-color: var(--accent); }
+
+  /* Metric tiles */
+  .metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .metric-tile { background: var(--surface2); border: 1px solid var(--border); padding: 0.75rem; }
+  .metric-tile-label { font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 0.3rem; }
+  .metric-tile-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; line-height: 1; color: var(--accent); }
+
+  .run-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 0.85rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  .run-btn:hover { opacity: 0.9; }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* RIGHT PANEL */
+  .right { background: var(--bg); display: flex; flex-direction: column; }
+  .right-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .right-title { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* Tests grid */
+  .tests-area { flex: 1; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; }
+
+  /* Test card */
+  .test-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    transition: border-color 0.3s;
+    overflow: hidden;
+  }
+  .test-card.p1 { border-left-color: var(--red); }
+  .test-card.p2 { border-left-color: var(--amber); }
+  .test-card.p3 { border-left-color: var(--emerald); }
+  .test-card.p4 { border-left-color: var(--muted); }
+
+  .test-header {
+    padding: 1rem 1.25rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .test-priority {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 36px;
+    text-align: center;
+  }
+  .test-priority.p1 { color: var(--red); }
+  .test-priority.p2 { color: var(--amber); }
+  .test-priority.p3 { color: var(--emerald); }
+  .test-priority.p4 { color: var(--muted); }
+  .test-info { flex: 1; }
+  .test-name { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 0.25rem; }
+  .test-tags { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .test-tag { font-size: 0.58rem; padding: 0.15rem 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+  .test-tag.page { background: rgba(200,169,110,0.1); color: var(--accent); border: 1px solid rgba(200,169,110,0.3); }
+  .test-tag.type { background: rgba(212,113,142,0.1); color: var(--rose); border: 1px solid rgba(212,113,142,0.3); }
+  .test-tag.effort { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+  .test-scores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .score-cell { background: var(--surface2); padding: 0.6rem 0.75rem; }
+  .score-label { font-size: 0.55rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 0.2rem; }
+  .score-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; line-height: 1; }
+
+  .test-body { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .test-hypothesis { font-size: 0.75rem; color: var(--dim); line-height: 1.7; }
+  .test-rationale { font-size: 0.72rem; color: var(--muted); line-height: 1.7; }
+  .test-kpis { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.25rem; }
+  .kpi-chip { font-size: 0.6rem; padding: 0.2rem 0.6rem; background: var(--bg); border: 1px solid var(--border); color: var(--dim); font-family: 'DM Mono', monospace; }
+
+  /* LOADING */
+  .loading { display: flex; align-items: center; gap: 0.6rem; padding: 3rem; color: var(--muted); font-size: 0.75rem; justify-content: center; font-family: 'DM Mono', monospace; }
+  .spin { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Summary bar */
+  .summary-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0.85rem 1.5rem;
+    display: flex; gap: 2rem; align-items: center;
+    font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .sum-item { display: flex; flex-direction: column; gap: 0.15rem; }
+  .sum-label { font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .sum-val { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; color: var(--accent); }
+
+  @media (max-width: 900px) { .main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <div class="logo">[ JF ]</div>
+    <div class="title-block">
+      <div class="title-main">eCommerce A/B Test Prioritization Engine</div>
+      <div class="title-sub">Digital Production · CX Optimization · Test Roadmap Planning</div>
+    </div>
+  </div>
+  <span class="badge">Retail Digital</span>
+</div>
+
+<div class="main">
+
+  <!-- LEFT: INPUTS -->
+  <div class="left">
+
+    <div>
+      <div class="section-label">// Business Goal</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="field">
+          <label>Primary Objective</label>
+          <select id="goal">
+            <option value="conversion">Lift Conversion Rate (CVR)</option>
+            <option value="aov">Increase Average Order Value (AOV)</option>
+            <option value="loyalty">Grow Loyalty Member Sign-ups</option>
+            <option value="pdp">Improve PDP Engagement & Add-to-Bag</option>
+            <option value="cart">Reduce Cart Abandonment</option>
+            <option value="retention">Improve Repeat Purchase Rate</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Page / Experience Focus</label>
+          <select id="pageType">
+            <option value="homepage">Homepage</option>
+            <option value="pdp">Product Detail Page (PDP)</option>
+            <option value="cart">Cart & Checkout</option>
+            <option value="category">Category / Browse Pages</option>
+            <option value="search">Search Results</option>
+            <option value="loyalty-hub">Loyalty Member Hub</option>
+            <option value="email-landing">Email Landing Pages</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Current Baseline Metric</label>
+          <input type="text" id="baseline" placeholder="e.g. 3.2% CVR, $87 AOV, 12% add-to-bag" />
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">// Traffic & Constraints</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="field">
+          <label>Monthly Page Sessions</label>
+          <select id="traffic">
+            <option value="low">Under 50K / mo</option>
+            <option value="medium" selected>50K – 500K / mo</option>
+            <option value="high">500K – 2M / mo</option>
+            <option value="very-high">2M+ / mo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Engineering Resources Available</label>
+          <select id="devCapacity">
+            <option value="none">None — CMS / No-code only</option>
+            <option value="limited" selected>Limited — 1-2 sprints</option>
+            <option value="full">Full sprint capacity</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Testing Platform</label>
+          <select id="platform">
+            <option value="optimizely">Optimizely</option>
+            <option value="adobe">Adobe Target</option>
+            <option value="vwo" selected>VWO</option>
+            <option value="ga4">Google Optimize / GA4</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">// Context Snapshot</div>
+      <div class="metric-row">
+        <div class="metric-tile">
+          <div class="metric-tile-label">Goal</div>
+          <div class="metric-tile-val" id="snapGoal" style="font-size:0.75rem;color:var(--dim);line-height:1.4;margin-top:2px;">Conversion Rate</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-tile-label">Page Focus</div>
+          <div class="metric-tile-val" id="snapPage" style="font-size:0.75rem;color:var(--dim);line-height:1.4;margin-top:2px;">Homepage</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-tile-label">Traffic Tier</div>
+          <div class="metric-tile-val" id="snapTraffic">Medium</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-tile-label">Dev Capacity</div>
+          <div class="metric-tile-val" id="snapDev" style="font-size:0.85rem;color:var(--dim);line-height:1.4;margin-top:2px;">Limited</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="run-btn" id="runBtn" onclick="generateTests()">Generate Test Roadmap →</button>
+
+  </div>
+
+  <!-- RIGHT: RESULTS -->
+  <div class="right">
+    <div class="right-header">
+      <span class="right-title">// Prioritized A/B Test Roadmap — Retail eCommerce</span>
+      <span id="resultCount" style="font-size:0.6rem;color:var(--muted);font-family:'DM Mono',monospace;">—</span>
+    </div>
+
+    <div class="tests-area" id="testsArea">
+      <div style="color:var(--muted);font-size:0.75rem;text-align:center;padding:4rem;font-style:italic;">
+        Configure your business goal and constraints, then click Generate to receive a prioritized A/B test roadmap tailored to your retail eCommerce digital experience.
+      </div>
+    </div>
+
+    <div class="summary-bar" id="summaryBar" style="display:none;">
+      <div class="sum-item"><div class="sum-label">Tests Generated</div><div class="sum-val" id="sumTotal">0</div></div>
+      <div class="sum-item"><div class="sum-label">High Priority</div><div class="sum-val" id="sumHigh" style="color:var(--red);">0</div></div>
+      <div class="sum-item"><div class="sum-label">Est. Lift Range</div><div class="sum-val" id="sumLift">—</div></div>
+      <div class="sum-item"><div class="sum-label">Avg Dev Effort</div><div class="sum-val" id="sumEffort">—</div></div>
+      <div style="margin-left:auto;font-size:0.6rem;color:var(--muted);">Scores: Impact (1-10) · Confidence (1-10) · Ease (1-10) · ICE Score</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const WORKER = 'https://claude-proxy.jasoncharlesfrye.workers.dev';
+
+// ── LIVE SNAPSHOT ──
+function updateSnapshot() {
+  const goalMap = { conversion: 'CVR Lift', aov: 'AOV Growth', loyalty: 'BI Sign-ups', pdp: 'PDP Engagement', cart: 'Cart Recovery', retention: 'Repeat Purchase' };
+  const pageMap = { homepage: 'Homepage', pdp: 'PDP', cart: 'Cart / Checkout', category: 'Category', search: 'Search', 'loyalty-hub': 'BI Hub', 'email-landing': 'Email LP' };
+  const trafficMap = { low: 'Low', medium: 'Medium', high: 'High', 'very-high': 'Very High' };
+  const devMap = { none: 'No-code Only', limited: 'Limited', full: 'Full Capacity' };
+
+  document.getElementById('snapGoal').textContent = goalMap[document.getElementById('goal').value] || '—';
+  document.getElementById('snapPage').textContent = pageMap[document.getElementById('pageType').value] || '—';
+  document.getElementById('snapTraffic').textContent = trafficMap[document.getElementById('traffic').value] || '—';
+  document.getElementById('snapDev').textContent = devMap[document.getElementById('devCapacity').value] || '—';
+}
+
+['goal','pageType','traffic','devCapacity'].forEach(id => {
+  document.getElementById(id).addEventListener('change', updateSnapshot);
+});
+updateSnapshot();
+
+// ── GENERATE TESTS ──
+async function generateTests() {
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.textContent = 'Generating Roadmap...';
+
+  const goal = document.getElementById('goal').value;
+  const page = document.getElementById('pageType').value;
+  const baseline = document.getElementById('baseline').value || 'not specified';
+  const traffic = document.getElementById('traffic').value;
+  const devCap = document.getElementById('devCapacity').value;
+  const platform = document.getElementById('platform').value;
+
+  document.getElementById('testsArea').innerHTML = '<div class="loading"><div class="spin"></div>Generating prioritized A/B test roadmap...</div>';
+  document.getElementById('summaryBar').style.display = 'none';
+
+  const goalLabels = {
+    conversion: 'lift overall conversion rate',
+    aov: 'increase average order value',
+    loyalty: 'grow Loyalty Member loyalty program sign-ups',
+    pdp: 'improve product detail page engagement and add-to-bag rate',
+    cart: 'reduce cart abandonment and improve checkout completion',
+    retention: 'improve repeat purchase rate and client retention'
+  };
+  const pageLabels = {
+    homepage: 'Homepage',
+    pdp: 'Product Detail Page (PDP)',
+    cart: 'Cart and Checkout',
+    category: 'Category / Browse pages',
+    search: 'Search Results pages',
+    'loyalty-hub': 'Loyalty Member Hub / Loyalty pages',
+    'email-landing': 'Email landing pages'
+  };
+
+  const prompt = `You are a senior eCommerce CRO strategist for a major retail brand. Generate a prioritized A/B test roadmap for the digital production team.
+
+Context:
+- Goal: ${goalLabels[goal] || goal}
+- Page focus: ${pageLabels[page] || page}
+- Baseline: ${baseline}
+- Monthly traffic: ${traffic}
+- Dev capacity: ${devCap}
+- Testing platform: ${platform}
+
+Generate exactly 4 A/B test recommendations, prioritized by ICE score (Impact × Confidence ÷ Ease, all scored 1-10).
+
+Return ONLY a valid JSON array, no markdown, no explanation:
+[
+  {
+    "priority": 1,
+    "name": "Short test name (max 6 words)",
+    "hypothesis": "If we [change], then [metric] will [direction] because [reason]. (1 sentence)",
+    "rationale": "Why this test matters specifically for our ${pageLabels[page] || page} and ${goalLabels[goal] || goal}. (1-2 sentences, mention retail/loyalty context where relevant)",
+    "pageType": "${pageLabels[page] || page}",
+    "testType": "one of: Copy, Visual, UX/Layout, Personalization, Pricing/Promo, Navigation",
+    "impact": 8,
+    "confidence": 7,
+    "ease": 6,
+    "iceScore": 9,
+    "devEffort": "one of: Low, Medium, High",
+    "estimatedLift": "e.g. +8-14% CVR",
+    "kpis": ["Primary KPI", "Secondary KPI", "Guardrail metric"]
+  }
+]`;
+
+  try {
+    const res = await fetch(WORKER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+    const text = data.content.map(b => b.text || '').join('').trim();
+    const match = text.match(/\[[\s\S]*\]/);
+    if (!match) throw new Error('No JSON array found');
+    const tests = JSON.parse(match[0]);
+
+    renderTests(tests);
+
+  } catch (err) {
+    document.getElementById('testsArea').innerHTML = `<div style="color:var(--red);font-size:0.75rem;padding:2rem;">Error generating roadmap: ${escHtml(err.message)}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Generate Test Roadmap →';
+}
+
+function renderTests(tests) {
+  const area = document.getElementById('testsArea');
+  area.innerHTML = '';
+
+  const effortColor = { Low: 'var(--emerald)', Medium: 'var(--amber)', High: 'var(--red)' };
+  const priorityClass = ['', 'p1', 'p2', 'p3', 'p4'];
+  const priorityLabel = ['', '#1 — RUN NOW', '#2 — NEXT SPRINT', '#3 — BACKLOG', '#4 — EXPLORE'];
+
+  let highCount = 0;
+
+  tests.forEach((t, i) => {
+    const pc = priorityClass[t.priority] || 'p4';
+    if (t.priority <= 2) highCount++;
+
+    const card = document.createElement('div');
+    card.className = `test-card ${pc}`;
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(8px)';
+    card.style.animation = `fadeUp 0.4s ${i * 0.1}s forwards`;
+
+    card.innerHTML = `
+      <div class="test-header">
+        <div class="test-priority ${pc}">${t.priority}</div>
+        <div class="test-info">
+          <div class="test-name">${escHtml(t.name)}</div>
+          <div class="test-tags">
+            <span class="test-tag page">${escHtml(t.pageType)}</span>
+            <span class="test-tag type">${escHtml(t.testType)}</span>
+            <span class="test-tag effort" style="color:${effortColor[t.devEffort] || 'var(--muted)'};">${escHtml(t.devEffort)} Effort</span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;line-height:1;color:var(--accent);">${t.iceScore}</div>
+          <div style="font-size:0.55rem;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:0.1em;">ICE SCORE</div>
+        </div>
+      </div>
+      <div class="test-scores">
+        <div class="score-cell">
+          <div class="score-label">Impact</div>
+          <div class="score-val" style="color:${t.impact >= 7 ? 'var(--emerald)' : t.impact >= 5 ? 'var(--amber)' : 'var(--red)'};">${t.impact}/10</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-label">Confidence</div>
+          <div class="score-val" style="color:${t.confidence >= 7 ? 'var(--emerald)' : t.confidence >= 5 ? 'var(--amber)' : 'var(--red)'};">${t.confidence}/10</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-label">Ease</div>
+          <div class="score-val" style="color:${t.ease >= 7 ? 'var(--emerald)' : t.ease >= 5 ? 'var(--amber)' : 'var(--red)'};">${t.ease}/10</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-label">Est. Lift</div>
+          <div class="score-val" style="font-size:0.9rem;color:var(--accent);">${escHtml(t.estimatedLift || '—')}</div>
+        </div>
+      </div>
+      <div class="test-body">
+        <div>
+          <div style="font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);font-family:'DM Mono',monospace;margin-bottom:0.3rem;">Hypothesis</div>
+          <div class="test-hypothesis">${escHtml(t.hypothesis)}</div>
+        </div>
+        <div>
+          <div style="font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:0.3rem;">Why It Matters</div>
+          <div class="test-rationale">${escHtml(t.rationale)}</div>
+        </div>
+        <div>
+          <div style="font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">KPIs to Track</div>
+          <div class="test-kpis">${(t.kpis || []).map(k => `<span class="kpi-chip">${escHtml(k)}</span>`).join('')}</div>
+        </div>
+      </div>`;
+
+    area.appendChild(card);
+  });
+
+  // Summary bar
+  const avgEffort = tests.map(t => ({ Low: 1, Medium: 2, High: 3 }[t.devEffort] || 2)).reduce((a, b) => a + b, 0) / tests.length;
+  const avgEffortLabel = avgEffort < 1.7 ? 'Low' : avgEffort < 2.4 ? 'Medium' : 'High';
+
+  document.getElementById('sumTotal').textContent = tests.length;
+  document.getElementById('sumHigh').textContent = highCount;
+  document.getElementById('sumLift').textContent = tests[0]?.estimatedLift || '—';
+  document.getElementById('sumEffort').textContent = avgEffortLabel;
+  document.getElementById('summaryBar').style.display = 'flex';
+  document.getElementById('resultCount').textContent = `${tests.length} tests generated`;
+}
+
+const style = document.createElement('style');
+style.textContent = `@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }`;
+document.head.appendChild(style);
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = String(s || '');
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>

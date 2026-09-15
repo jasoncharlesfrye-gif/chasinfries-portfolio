@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Campaign Launch Simulator — Beauty Retail eCommerce</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KT06C0P9Q3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KT06C0P9Q3');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0a0b;
+    --surface:  #111113;
+    --surface2: #18181c;
+    --border:   #2a2a30;
+    --accent:   #C8A96E;   /* Beauty Retail gold */
+    --accent2:  #E8D5B0;   /* light gold */
+    --rose:     #D4718E;   /* Beauty Retail rose */
+    --emerald:  #10B981;
+    --amber:    #F59E0B;
+    --red:      #EF4444;
+    --text:     #f0f0ee;
+    --muted:    #6b6b72;
+    --dim:      #a0a0a8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-left { display: flex; align-items: center; gap: 1rem; }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+  }
+  .title-block { display: flex; flex-direction: column; gap: 0.1rem; }
+  .title-main { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+  .title-sub { font-size: 0.6rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    background: rgba(200,169,110,0.08);
+  }
+
+  /* ── CAMPAIGN SELECTOR ── */
+  .campaign-selector {
+    padding: 1.5rem 2rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .selector-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 0.75rem;
+  }
+  .campaign-types {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .campaign-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--dim);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .campaign-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .campaign-btn.active { background: rgba(200,169,110,0.1); border-color: var(--accent); color: var(--accent); }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 1px;
+    background: var(--border);
+    min-height: calc(100vh - 160px);
+  }
+
+  /* ── CONFIG PANEL ── */
+  .config-panel {
+    background: var(--surface);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    overflow-y: auto;
+  }
+  .config-section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.25rem;
+  }
+  .config-row { display: flex; flex-direction: column; gap: 0.4rem; }
+  .config-label { font-size: 0.72rem; color: var(--dim); font-weight: 500; }
+  .config-input, .config-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    padding: 0.55rem 0.75rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .config-input:focus, .config-select:focus { border-color: var(--accent); }
+  .config-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b72' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+  }
+
+  /* Channel toggles */
+  .channels { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .channel-toggle {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .channel-toggle.on { border-color: var(--rose); color: var(--rose); background: rgba(212,113,142,0.08); }
+
+  /* Launch button */
+  .launch-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 0.85rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  .launch-btn:hover { background: var(--accent2); }
+  .launch-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .right-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .right-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── STATUS METRICS ── */
+  .status-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .status-card {
+    background: var(--surface);
+    padding: 0.85rem 1.25rem;
+  }
+  .status-label { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 0.3rem; }
+  .status-value { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; line-height: 1; color: var(--dim); }
+  .status-value.green { color: var(--emerald); }
+  .status-value.amber { color: var(--amber); }
+  .status-value.red { color: var(--red); }
+  .status-value.gold { color: var(--accent); }
+
+  /* ── CHECKLIST ── */
+  .checklist-area {
+    flex: 1;
+    padding: 1.25rem 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .checklist-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .checklist-group-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .group-progress {
+    font-size: 0.58rem;
+    color: var(--muted);
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    position: relative;
+  }
+  .check-item.complete { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.04); }
+  .check-item.blocked { border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.04); }
+  .check-item.pending { border-color: rgba(245,158,11,0.3); }
+  .check-icon {
+    width: 18px; height: 18px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 10px;
+    transition: all 0.3s;
+  }
+  .check-icon.complete { background: var(--emerald); border-color: var(--emerald); color: var(--bg); }
+  .check-icon.blocked { background: var(--red); border-color: var(--red); color: var(--bg); }
+  .check-icon.pending { background: rgba(245,158,11,0.15); border-color: var(--amber); color: var(--amber); }
+  .check-icon.idle { background: var(--surface2); color: var(--muted); }
+  .check-text { font-size: 0.72rem; color: var(--dim); flex: 1; }
+  .check-text.complete { color: var(--text); }
+  .check-text.blocked { color: #fca5a5; }
+  .check-owner { font-size: 0.6rem; color: var(--muted); font-family: 'DM Mono', monospace; white-space: nowrap; }
+  .check-blocker {
+    font-size: 0.62rem;
+    color: var(--red);
+    margin-top: 0.25rem;
+    padding-left: 1.75rem;
+  }
+
+  /* ── READINESS GAUGE ── */
+  .readiness-bar-wrap {
+    padding: 1rem 1.5rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .readiness-label { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; white-space: nowrap; }
+  .readiness-track { flex: 1; height: 6px; background: var(--surface2); border: 1px solid var(--border); position: relative; }
+  .readiness-fill { position: absolute; top:0;left:0;bottom:0; background: var(--emerald); transition: width 0.8s ease, background 0.5s; }
+  .readiness-pct { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: var(--emerald); min-width: 45px; text-align: right; transition: color 0.5s; }
+
+  /* ── BRIEFING ── */
+  .briefing-section {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+  }
+  .briefing-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+  .briefing-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+  }
+  .ai-badge {
+    font-size: 0.55rem;
+    padding: 0.15rem 0.5rem;
+    background: rgba(200,169,110,0.1);
+    border: 1px solid rgba(200,169,110,0.3);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+  }
+  .briefing-output {
+    font-size: 0.73rem;
+    color: var(--dim);
+    line-height: 1.8;
+    min-height: 80px;
+  }
+  .brief-bullet { display: flex; gap: 0.5rem; margin-bottom: 0.4rem; align-items: flex-start; }
+  .brief-num { font-family: 'Bebas Neue', sans-serif; font-size: 0.9rem; color: var(--accent); flex-shrink: 0; line-height: 1.4; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Alert */
+  .alert {
+    margin: 0.75rem 1.5rem;
+    padding: 0.65rem 1rem;
+    background: rgba(239,68,68,0.07);
+    border: 1px solid rgba(239,68,68,0.4);
+    border-left: 3px solid var(--red);
+    font-size: 0.72rem;
+    color: #fca5a5;
+    display: none;
+    animation: alertPulse 2s ease-in-out infinite;
+  }
+  .alert.visible { display: block; }
+  @keyframes alertPulse { 0%,100% { border-left-color: var(--red); } 50% { border-left-color: rgba(239,68,68,0.2); } }
+  .alert-label { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--red); font-family: 'DM Mono', monospace; margin-bottom: 0.2rem; }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .status-bar { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">BEAUTY</div>
+    <div class="title-block">
+      <div class="title-main">Digital Campaign Launch Simulator</div>
+      <div class="title-sub">Digital Production · eCommerce Operations · Campaign Readiness</div>
+    </div>
+  </div>
+  <span class="badge">Production Tool Demo</span>
+</div>
+
+<!-- CAMPAIGN TYPE SELECTOR -->
+<div class="campaign-selector">
+  <div class="selector-label">// Select Campaign Type</div>
+  <div class="campaign-types">
+    <button class="campaign-btn active" data-type="holiday" onclick="selectCampaign(this)">Holiday Gift Guide</button>
+    <button class="campaign-btn" data-type="bi" onclick="selectCampaign(this)">Loyalty Member Event</button>
+    <button class="campaign-btn" data-type="flash" onclick="selectCampaign(this)">Flash Sale</button>
+    <button class="campaign-btn" data-type="launch" onclick="selectCampaign(this)">New Product Launch</button>
+    <button class="campaign-btn" data-type="loyalty" onclick="selectCampaign(this)">Loyalty Promotion</button>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-grid">
+
+  <!-- CONFIG PANEL -->
+  <div class="config-panel">
+
+    <!-- Campaign Details -->
+    <div>
+      <div class="config-section-label">// Campaign Configuration</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="config-row">
+          <div class="config-label">Campaign Name</div>
+          <input type="text" class="config-input" id="campaignName" value="Holiday 2026 Gift Guide" />
+        </div>
+        <div class="config-row">
+          <div class="config-label">Go-Live Date</div>
+          <input type="date" class="config-input" id="goLiveDate" />
+        </div>
+        <div class="config-row">
+          <div class="config-label">Campaign Duration</div>
+          <select class="config-select" id="campaignDuration">
+            <option value="7">1 Week</option>
+            <option value="14" selected>2 Weeks</option>
+            <option value="21">3 Weeks</option>
+            <option value="30">1 Month</option>
+          </select>
+        </div>
+        <div class="config-row">
+          <div class="config-label">Priority Level</div>
+          <select class="config-select" id="priority">
+            <option value="standard">Standard</option>
+            <option value="high" selected>High Priority</option>
+            <option value="critical">Critical / Executive</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Channels -->
+    <div>
+      <div class="config-section-label">// Active Channels</div>
+      <div class="channels" id="channelToggles">
+        <div class="channel-toggle on" onclick="toggleChannel(this)">Homepage</div>
+        <div class="channel-toggle on" onclick="toggleChannel(this)">Email</div>
+        <div class="channel-toggle on" onclick="toggleChannel(this)">Push Notif</div>
+        <div class="channel-toggle on" onclick="toggleChannel(this)">Paid Social</div>
+        <div class="channel-toggle" onclick="toggleChannel(this)">App Banner</div>
+        <div class="channel-toggle" onclick="toggleChannel(this)">Affiliate</div>
+        <div class="channel-toggle" onclick="toggleChannel(this)">SMS</div>
+        <div class="channel-toggle" onclick="toggleChannel(this)">In-Store</div>
+      </div>
+    </div>
+
+    <!-- Complexity Flags -->
+    <div>
+      <div class="config-section-label">// Production Flags</div>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;">
+        <div class="config-row">
+          <div class="config-label">Promo Code / Discount Engine</div>
+          <select class="config-select" id="promoFlag">
+            <option value="none">None</option>
+            <option value="simple" selected>Simple — % Off or $ Off</option>
+            <option value="tiered">Tiered / BI Member Pricing</option>
+            <option value="complex">Complex — Stacking / Exclusions</option>
+          </select>
+        </div>
+        <div class="config-row">
+          <div class="config-label">PIM / Product Updates Required</div>
+          <select class="config-select" id="pimFlag">
+            <option value="none">None</option>
+            <option value="minor" selected>Minor — Badge / Badging Updates</option>
+            <option value="major">Major — New SKU Configurations</option>
+            <option value="bulk">Bulk — 100+ Products</option>
+          </select>
+        </div>
+        <div class="config-row">
+          <div class="config-label">Legal / Compliance Review</div>
+          <select class="config-select" id="legalFlag">
+            <option value="none">None Required</option>
+            <option value="standard" selected>Standard Review</option>
+            <option value="extended">Extended — Sweepstakes / Terms</option>
+          </select>
+        </div>
+        <div class="config-row">
+          <div class="config-label">UAT Environment</div>
+          <select class="config-select" id="uatFlag">
+            <option value="staging">Staging Only</option>
+            <option value="full" selected>Full UAT + Production Smoke Test</option>
+            <option value="regression">Full Regression Suite</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="launch-btn" id="launchBtn" onclick="runSimulation()">Run Launch Readiness Check →</button>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="right-header">
+      <span class="right-title">// Launch Readiness Dashboard — <span id="campaignTypeLabel">Holiday Gift Guide</span></span>
+      <span id="readinessStatus" style="font-size:0.6rem;font-family:'DM Mono',monospace;color:var(--muted);">Configure campaign and run check</span>
+    </div>
+
+    <!-- Status Metrics -->
+    <div class="status-bar">
+      <div class="status-card">
+        <div class="status-label">Days to Go-Live</div>
+        <div class="status-value gold" id="daysToLive">—</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Tasks Complete</div>
+        <div class="status-value" id="tasksComplete">0 / 0</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Active Blockers</div>
+        <div class="status-value green" id="activeBlockers">0</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Stakeholders</div>
+        <div class="status-value gold" id="stakeholderCount">—</div>
+      </div>
+    </div>
+
+    <!-- Alert -->
+    <div class="alert" id="blockAlert">
+      <div class="alert-label">⚠ Launch Blocker Detected</div>
+      <span id="blockAlertText"></span>
+    </div>
+
+    <!-- Checklist -->
+    <div class="checklist-area" id="checklistArea">
+      <div style="color:var(--muted);font-size:0.75rem;text-align:center;padding:3rem;font-style:italic;">
+        Select a campaign type and run the readiness check to generate your production checklist.
+      </div>
+    </div>
+
+    <!-- Readiness Bar -->
+    <div class="readiness-bar-wrap">
+      <span class="readiness-label">Launch Readiness</span>
+      <div class="readiness-track">
+        <div class="readiness-fill" id="readinessFill" style="width:0%"></div>
+      </div>
+      <span class="readiness-pct" id="readinessPct">—</span>
+    </div>
+
+    <!-- AI Briefing -->
+    <div class="briefing-section">
+      <div class="briefing-header">
+        <span class="briefing-title">// AI Launch Readiness Report</span>
+        <span class="ai-badge">Claude · Auto-generated</span>
+      </div>
+      <div class="briefing-output" id="briefingOutput">
+        <span style="color:var(--muted);font-style:italic;">Run a readiness check to generate your launch report.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const WORKER = 'https://claude-proxy.jasoncharlesfrye.workers.dev';
+
+// ── CAMPAIGN TEMPLATES ──
+const CAMPAIGN_TEMPLATES = {
+  holiday: {
+    label: 'Holiday Gift Guide',
+    groups: [
+      {
+        name: 'CMS & Content', tasks: [
+          { text: 'Homepage hero banner — copy, images, CTAs approved', owner: 'Creative / CMS', blocker: null },
+          { text: 'Category landing pages updated with gift guide collections', owner: 'Merch / CMS', blocker: null },
+          { text: 'Gift finder quiz configured and QA\'d', owner: 'Product / Dev', blocker: null },
+          { text: 'SEO metadata updated for holiday pages', owner: 'SEO / CMS', blocker: null },
+        ]
+      },
+      {
+        name: 'PIM & Product Config', tasks: [
+          { text: 'Gift sets badged with holiday flag in PIM', owner: 'Merch Ops', blocker: null },
+          { text: 'Bundle SKUs configured and linked', owner: 'Merch Ops / IT', blocker: null },
+          { text: 'Product availability confirmed for campaign SKUs', owner: 'Supply Chain', blocker: null },
+        ]
+      },
+      {
+        name: 'Promotions Engine', tasks: [
+          { text: 'Promo codes configured in promotion management system', owner: 'Digital Prod', blocker: null },
+          { text: 'Loyalty Member tiered pricing rules set up', owner: 'Loyalty / IT', blocker: null },
+          { text: 'GWP (Gift with Purchase) rules tested end-to-end', owner: 'Digital Prod', blocker: null },
+          { text: 'Exclusions list verified and locked', owner: 'Merch / Legal', blocker: null },
+        ]
+      },
+      {
+        name: 'QA & UAT', tasks: [
+          { text: 'Staging environment smoke test passed', owner: 'Digital Prod / QA', blocker: null },
+          { text: 'Cross-device / cross-browser QA completed (iOS, Android, Desktop)', owner: 'QA', blocker: null },
+          { text: 'Promo code UAT — all tiers and exclusions verified', owner: 'Digital Prod', blocker: null },
+          { text: 'Accessibility audit passed (WCAG 2.1)', owner: 'QA / Dev', blocker: null },
+        ]
+      },
+      {
+        name: 'Legal & Compliance', tasks: [
+          { text: 'Campaign terms and conditions reviewed by Legal', owner: 'Legal', blocker: null },
+          { text: 'Promo disclosure copy approved', owner: 'Legal / Marketing', blocker: null },
+        ]
+      },
+      {
+        name: 'Stakeholder Sign-off', tasks: [
+          { text: 'Marketing final approval on campaign messaging', owner: 'Marketing Lead', blocker: null },
+          { text: 'Merchandising sign-off on featured products', owner: 'Merch Director', blocker: null },
+          { text: 'VP Digital final go / no-go decision', owner: 'VP Digital', blocker: null },
+        ]
+      }
+    ]
+  },
+  bi: {
+    label: 'Loyalty Member Event',
+    groups: [
+      {
+        name: 'Loyalty System Config', tasks: [
+          { text: 'BI member tiers configured in loyalty platform', owner: 'Loyalty / IT', blocker: null },
+          { text: 'Points multiplier rules set and tested', owner: 'Digital Prod / IT', blocker: null },
+          { text: 'Early access windows configured per tier (Rouge, VIB, Insider)', owner: 'Loyalty / IT', blocker: null },
+          { text: 'Bonus point triggers validated end-to-end', owner: 'QA', blocker: null },
+        ]
+      },
+      {
+        name: 'CMS & Personalization', tasks: [
+          { text: 'Personalized homepage modules per BI tier live in CMS', owner: 'CMS / Product', blocker: null },
+          { text: 'Event landing page copy and imagery approved', owner: 'Creative / Marketing', blocker: null },
+          { text: 'Email templates per tier built and QA\'d in ESP', owner: 'Email Prod', blocker: null },
+        ]
+      },
+      {
+        name: 'Promotions Engine', tasks: [
+          { text: 'Tiered discount logic configured (Rouge 20%, VIB 15%, Insider 10%)', owner: 'Digital Prod', blocker: null },
+          { text: 'Exclusion categories validated with Merch', owner: 'Merch / Digital Prod', blocker: null },
+          { text: 'Checkout display of savings tested for all tiers', owner: 'QA / Dev', blocker: null },
+        ]
+      },
+      {
+        name: 'QA & UAT', tasks: [
+          { text: 'Tier-specific UAT completed (logged in as Rouge, VIB, Insider users)', owner: 'QA', blocker: null },
+          { text: 'Mobile app promo rendering tested', owner: 'QA / Mobile Dev', blocker: null },
+          { text: 'Load testing completed for anticipated traffic spike', owner: 'IT / Infra', blocker: null },
+        ]
+      },
+      {
+        name: 'Stakeholder Sign-off', tasks: [
+          { text: 'Loyalty Program team final approval', owner: 'Director, Loyalty', blocker: null },
+          { text: 'Legal sign-off on BI event terms', owner: 'Legal', blocker: null },
+          { text: 'Executive go / no-go', owner: 'VP Digital', blocker: null },
+        ]
+      }
+    ]
+  },
+  flash: {
+    label: 'Flash Sale',
+    groups: [
+      {
+        name: 'Promotions Engine', tasks: [
+          { text: 'Flash sale discount rules configured (time-boxed)', owner: 'Digital Prod', blocker: null },
+          { text: 'Sale start / end timestamps verified in UTC', owner: 'Digital Prod / IT', blocker: null },
+          { text: 'Inventory caps set per SKU in promo system', owner: 'Supply Chain / IT', blocker: null },
+          { text: 'Auto-expiry logic tested and confirmed', owner: 'QA / Dev', blocker: null },
+        ]
+      },
+      {
+        name: 'CMS & Merchandising', tasks: [
+          { text: 'Sale landing page built and approved', owner: 'CMS / Marketing', blocker: null },
+          { text: 'Product badging (SALE, % OFF) pushed to PIM', owner: 'Merch Ops', blocker: null },
+          { text: 'Countdown timer component configured and tested', owner: 'Dev / CMS', blocker: null },
+        ]
+      },
+      {
+        name: 'QA & Go-Live Readiness', tasks: [
+          { text: 'Discount calculation verified at checkout for all product types', owner: 'QA', blocker: null },
+          { text: 'Sale start trigger tested in staging', owner: 'QA / Dev', blocker: null },
+          { text: 'Rollback plan documented and owner assigned', owner: 'Digital Prod', blocker: null },
+        ]
+      },
+      {
+        name: 'Communications', tasks: [
+          { text: 'Email deployment scheduled and copy locked', owner: 'Email Prod', blocker: null },
+          { text: 'Push notification scheduled (app + web)', owner: 'Mobile / CRM', blocker: null },
+          { text: 'Paid media assets submitted to channel partners', owner: 'Paid Media', blocker: null },
+        ]
+      }
+    ]
+  },
+  launch: {
+    label: 'New Product Launch',
+    groups: [
+      {
+        name: 'PIM & Product Setup', tasks: [
+          { text: 'New SKUs set up in PIM with full attribute data', owner: 'Merch Ops', blocker: null },
+          { text: 'Product images and video assets uploaded and tagged', owner: 'Creative / CMS', blocker: null },
+          { text: 'Ingredient / shade / size variants configured', owner: 'Merch Ops', blocker: null },
+          { text: 'Product copy reviewed and approved by brand', owner: 'Copywriting / Brand', blocker: null },
+        ]
+      },
+      {
+        name: 'CMS & Merchandising', tasks: [
+          { text: 'PDP (Product Detail Page) reviewed and approved', owner: 'Digital Prod', blocker: null },
+          { text: 'Product placed in correct categories and collections', owner: 'Merch', blocker: null },
+          { text: 'Cross-sell and frequently-bought-together configured', owner: 'Merch / Product', blocker: null },
+          { text: 'Launch landing page or editorial content live', owner: 'CMS / Creative', blocker: null },
+        ]
+      },
+      {
+        name: 'Brand & Vendor Coordination', tasks: [
+          { text: 'Brand assets received and approved', owner: 'Brand / Creative', blocker: null },
+          { text: 'Vendor sampling / exclusivity windows confirmed', owner: 'Buying / Legal', blocker: null },
+          { text: 'Brand embargo date confirmed and communicated', owner: 'Marketing / Brand', blocker: null },
+        ]
+      },
+      {
+        name: 'QA & Launch Readiness', tasks: [
+          { text: 'PDP QA completed across devices', owner: 'QA', blocker: null },
+          { text: 'Add-to-cart and checkout flow tested', owner: 'QA', blocker: null },
+          { text: 'Search indexing verified for new product names', owner: 'SEO / Dev', blocker: null },
+        ]
+      }
+    ]
+  },
+  loyalty: {
+    label: 'Loyalty Promotion',
+    groups: [
+      {
+        name: 'Points & Rewards Config', tasks: [
+          { text: 'Bonus point event configured in loyalty platform', owner: 'Loyalty / IT', blocker: null },
+          { text: 'Points multiplier tiers set per product category', owner: 'Digital Prod / IT', blocker: null },
+          { text: 'Reward redemption caps validated', owner: 'Loyalty / Finance', blocker: null },
+        ]
+      },
+      {
+        name: 'CMS & Personalization', tasks: [
+          { text: 'Personalized promo banners per BI tier in CMS', owner: 'CMS / Loyalty', blocker: null },
+          { text: 'Points balance widget updated on account pages', owner: 'Product / Dev', blocker: null },
+          { text: 'Email creative reviewed and scheduled', owner: 'Email Prod', blocker: null },
+        ]
+      },
+      {
+        name: 'QA & Testing', tasks: [
+          { text: 'Points accrual tested for all eligible product types', owner: 'QA', blocker: null },
+          { text: 'Redemption flow tested at checkout', owner: 'QA', blocker: null },
+          { text: 'Non-eligible products confirmed excluded', owner: 'QA / Merch', blocker: null },
+        ]
+      },
+      {
+        name: 'Legal & Compliance', tasks: [
+          { text: 'Points expiry and terms reviewed by Legal', owner: 'Legal', blocker: null },
+          { text: 'CAN-SPAM / CCPA compliance confirmed for comms', owner: 'Legal / CRM', blocker: null },
+        ]
+      }
+    ]
+  }
+};
+
+let currentType = 'holiday';
+let checklistState = [];
+let simComplete = false;
+
+// ── SET DEFAULT DATE ──
+const today = new Date();
+const goLive = new Date(today);
+goLive.setDate(goLive.getDate() + 21);
+document.getElementById('goLiveDate').value = goLive.toISOString().split('T')[0];
+
+// ── CAMPAIGN SELECTOR ──
+function selectCampaign(btn) {
+  document.querySelectorAll('.campaign-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentType = btn.dataset.type;
+  const template = CAMPAIGN_TEMPLATES[currentType];
+  document.getElementById('campaignTypeLabel').textContent = template.label;
+
+  const nameMap = {
+    holiday: 'Holiday 2026 Gift Guide',
+    bi: 'Loyalty Member Fall Event 2026',
+    flash: 'Weekend Flash Sale — Oct 2026',
+    launch: 'New Brand Launch — Charlotte Tilbury',
+    loyalty: 'Double Points Loyalty Event'
+  };
+  document.getElementById('campaignName').value = nameMap[currentType] || template.label;
+
+  resetChecklist();
+}
+
+function resetChecklist() {
+  simComplete = false;
+  checklistState = [];
+  document.getElementById('checklistArea').innerHTML = '<div style="color:var(--muted);font-size:0.75rem;text-align:center;padding:3rem;font-style:italic;">Configure campaign settings and run the readiness check to generate your production checklist.</div>';
+  document.getElementById('readinessFill').style.width = '0%';
+  document.getElementById('readinessPct').textContent = '—';
+  document.getElementById('readinessPct').style.color = 'var(--emerald)';
+  document.getElementById('tasksComplete').textContent = '0 / 0';
+  document.getElementById('activeBlockers').textContent = '0';
+  document.getElementById('activeBlockers').className = 'status-value green';
+  document.getElementById('readinessStatus').textContent = 'Configure campaign and run check';
+  document.getElementById('blockAlert').classList.remove('visible');
+  document.getElementById('briefingOutput').innerHTML = '<span style="color:var(--muted);font-style:italic;">Run a readiness check to generate your launch report.</span>';
+  updateDaysToLive();
+}
+
+function toggleChannel(el) {
+  el.classList.toggle('on');
+}
+
+function updateDaysToLive() {
+  const dateVal = document.getElementById('goLiveDate').value;
+  if (!dateVal) { document.getElementById('daysToLive').textContent = '—'; return; }
+  const days = Math.ceil((new Date(dateVal) - new Date()) / (1000 * 60 * 60 * 24));
+  const el = document.getElementById('daysToLive');
+  el.textContent = days < 0 ? 'PAST' : days;
+  el.className = 'status-value ' + (days < 7 ? 'red' : days < 14 ? 'amber' : 'gold');
+}
+
+document.getElementById('goLiveDate').addEventListener('change', updateDaysToLive);
+updateDaysToLive();
+
+// ── RUN SIMULATION ──
+function runSimulation() {
+  const btn = document.getElementById('launchBtn');
+  btn.disabled = true;
+  btn.textContent = 'Running Readiness Check...';
+
+  const template = CAMPAIGN_TEMPLATES[currentType];
+  const promoFlag = document.getElementById('promoFlag').value;
+  const pimFlag = document.getElementById('pimFlag').value;
+  const legalFlag = document.getElementById('legalFlag').value;
+  const uatFlag = document.getElementById('uatFlag').value;
+  const priority = document.getElementById('priority').value;
+  const channels = Array.from(document.querySelectorAll('.channel-toggle.on')).map(c => c.textContent);
+  const dateVal = document.getElementById('goLiveDate').value;
+  const days = Math.ceil((new Date(dateVal) - new Date()) / (1000 * 60 * 60 * 24));
+
+  // Build checklist with realistic blockers based on config
+  checklistState = [];
+  let blockerCount = 0;
+
+  template.groups.forEach((group, gi) => {
+    const tasks = group.tasks.map((task, ti) => {
+      // Determine status based on config logic
+      let status = 'complete';
+      let blockerNote = null;
+
+      // Complex promo = promo tasks blocked
+      if (promoFlag === 'complex' && group.name.includes('Promo')) {
+        if (ti > 0) { status = 'blocked'; blockerNote = 'Complex stacking logic requires IT ticket — ETA unknown.'; blockerCount++; }
+      }
+      // Bulk PIM = PIM tasks in progress
+      if (pimFlag === 'bulk' && group.name.includes('PIM')) {
+        if (ti > 0) { status = 'pending'; }
+      }
+      // Extended legal = legal tasks blocked
+      if (legalFlag === 'extended' && group.name.includes('Legal')) {
+        status = 'blocked'; blockerNote = 'Sweepstakes terms require extended legal review. 5-7 business days.'; blockerCount++;
+      }
+      // Tight timeline
+      if (days < 7 && (group.name.includes('QA') || group.name.includes('Stakeholder'))) {
+        if (ti > 1) { status = 'pending'; }
+      }
+      // Full regression = some QA still pending
+      if (uatFlag === 'regression' && group.name.includes('QA')) {
+        if (ti > 1) { status = 'pending'; }
+      }
+      // Critical priority = stakeholders fast-tracked
+      if (priority === 'critical' && group.name.includes('Stakeholder')) {
+        status = 'complete';
+      }
+      // Many channels = comms tasks pending
+      if (channels.length > 5 && group.name.includes('Comms') && ti > 1) {
+        status = 'pending';
+      }
+
+      return { ...task, status, blocker: blockerNote };
+    });
+    checklistState.push({ ...group, tasks });
+  });
+
+  // Stakeholders count
+  const stakeMap = { holiday: 8, bi: 7, flash: 5, launch: 9, loyalty: 6 };
+  document.getElementById('stakeholderCount').textContent = stakeMap[currentType] || 6;
+
+  renderChecklist();
+  updateMetrics(blockerCount);
+
+  setTimeout(() => {
+    generateBriefing(days, blockerCount, channels, promoFlag, pimFlag, legalFlag);
+    btn.disabled = false;
+    btn.textContent = 'Run Launch Readiness Check →';
+    simComplete = true;
+  }, 800);
+}
+
+// ── RENDER CHECKLIST ──
+function renderChecklist() {
+  const area = document.getElementById('checklistArea');
+  area.innerHTML = '';
+
+  let totalTasks = 0, completeTasks = 0, blockerCount = 0;
+
+  checklistState.forEach(group => {
+    const groupComplete = group.tasks.filter(t => t.status === 'complete').length;
+    const groupTotal = group.tasks.length;
+    totalTasks += groupTotal;
+    completeTasks += groupComplete;
+    blockerCount += group.tasks.filter(t => t.status === 'blocked').length;
+
+    const groupEl = document.createElement('div');
+    groupEl.className = 'checklist-group';
+
+    const labelEl = document.createElement('div');
+    labelEl.className = 'checklist-group-label';
+    labelEl.innerHTML = `<span>${group.name}</span><span class="group-progress">${groupComplete}/${groupTotal}</span>`;
+    groupEl.appendChild(labelEl);
+
+    group.tasks.forEach(task => {
+      const item = document.createElement('div');
+      item.className = 'check-item ' + task.status;
+
+      const iconMap = { complete: '✓', blocked: '✕', pending: '…', idle: '○' };
+      item.innerHTML = `
+        <div class="check-icon ${task.status}">${iconMap[task.status] || '○'}</div>
+        <div style="flex:1;">
+          <div class="check-text ${task.status}">${escHtml(task.text)}</div>
+          ${task.blocker ? `<div class="check-blocker">⚠ ${escHtml(task.blocker)}</div>` : ''}
+        </div>
+        <span class="check-owner">${escHtml(task.owner)}</span>`;
+      groupEl.appendChild(item);
+    });
+
+    area.appendChild(groupEl);
+  });
+
+  // Readiness
+  const pct = totalTasks > 0 ? Math.round((completeTasks / totalTasks) * 100) : 0;
+  const fill = document.getElementById('readinessFill');
+  const pctEl = document.getElementById('readinessPct');
+  fill.style.width = pct + '%';
+  fill.style.background = pct >= 80 ? 'var(--emerald)' : pct >= 50 ? 'var(--amber)' : 'var(--red)';
+  pctEl.textContent = pct + '%';
+  pctEl.style.color = pct >= 80 ? 'var(--emerald)' : pct >= 50 ? 'var(--amber)' : 'var(--red)';
+
+  document.getElementById('tasksComplete').textContent = completeTasks + ' / ' + totalTasks;
+  document.getElementById('tasksComplete').className = 'status-value ' + (pct >= 80 ? 'green' : pct >= 50 ? 'amber' : 'red');
+  document.getElementById('readinessStatus').textContent = pct + '% ready · ' + blockerCount + ' blocker' + (blockerCount !== 1 ? 's' : '');
+}
+
+function updateMetrics(blockers) {
+  const el = document.getElementById('activeBlockers');
+  el.textContent = blockers;
+  el.className = 'status-value ' + (blockers === 0 ? 'green' : blockers <= 2 ? 'amber' : 'red');
+
+  const alert = document.getElementById('blockAlert');
+  if (blockers > 0) {
+    alert.classList.add('visible');
+    document.getElementById('blockAlertText').textContent =
+      blockers === 1
+        ? '1 task is blocked and requires immediate resolution before go-live.'
+        : `${blockers} tasks are blocked. Escalation required to maintain launch timeline.`;
+  } else {
+    alert.classList.remove('visible');
+  }
+}
+
+// ── AI BRIEFING ──
+async function generateBriefing(days, blockers, channels, promoFlag, pimFlag, legalFlag) {
+  const output = document.getElementById('briefingOutput');
+  output.innerHTML = '<span style="display:flex;align-items:center;gap:0.5rem;color:var(--muted);font-size:0.72rem;"><span class="spin"></span>Generating launch readiness report...</span>';
+
+  const template = CAMPAIGN_TEMPLATES[currentType];
+  const name = document.getElementById('campaignName').value;
+  const totalTasks = checklistState.reduce((s, g) => s + g.tasks.length, 0);
+  const completeTasks = checklistState.reduce((s, g) => s + g.tasks.filter(t => t.status === 'complete').length, 0);
+  const pct = Math.round((completeTasks / totalTasks) * 100);
+
+  const prompt = `You are a Digital Production Manager at Beauty Retail generating an executive launch readiness report for a campaign.
+
+Campaign: ${name} (${template.label})
+Days to Go-Live: ${days}
+Active Channels: ${channels.join(', ')}
+Promo Complexity: ${promoFlag}
+PIM Scope: ${pimFlag}
+Legal Review: ${legalFlag}
+Launch Readiness: ${pct}% (${completeTasks}/${totalTasks} tasks complete)
+Active Blockers: ${blockers}
+
+Write exactly 3 bullets:
+1. Overall Readiness — current status and confidence level for launch
+2. Key Risks — the most critical risks to the launch timeline right now
+3. Recommended Actions — 2-3 specific next steps the production team should take immediately
+
+Professional, direct, executive-level language. Max 2 sentences per bullet. Start each with "1.", "2.", "3.".`;
+
+  try {
+    const res = await fetch(WORKER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+    const text = data.content.map(b => b.text || '').join('').trim();
+    const bullets = text.split('\n').filter(l => /^[123]\./.test(l.trim()));
+
+    output.innerHTML = bullets.map(b =>
+      `<div class="brief-bullet"><span class="brief-num">${b.trim()[0]}</span><span>${escHtml(b.replace(/^[123]\.\s*/,''))}</span></div>`
+    ).join('');
+  } catch (err) {
+    output.innerHTML = `<span style="color:var(--red);font-size:0.72rem;">Report generation failed: ${escHtml(err.message)}</span>`;
+  }
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = String(s || '');
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>

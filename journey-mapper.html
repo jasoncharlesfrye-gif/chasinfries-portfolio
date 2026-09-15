@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web-to-App Journey Mapper — Digital Growth</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KT06C0P9Q3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KT06C0P9Q3');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0a0b;
+    --surface:  #111113;
+    --surface2: #18181c;
+    --border:   #2a2a30;
+    --accent:   #00CDDB;
+    --accent2:  #47d4ff;
+    --purple:   #8B5CF6;
+    --emerald:  #10B981;
+    --amber:    #F59E0B;
+    --red:      #EF4444;
+    --text:     #f0f0ee;
+    --muted:    #6b6b72;
+    --dim:      #a0a0a8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5; min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.2em; color: var(--accent); }
+  .title-main { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+  .title-sub { font-size: 0.6rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .badge { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.2rem 0.65rem; border: 1px solid var(--accent); color: var(--accent); font-family: 'DM Mono', monospace; background: rgba(0,205,219,0.08); }
+
+  /* LAYOUT */
+  .main { display: grid; grid-template-columns: 320px 1fr; gap: 1px; background: var(--border); min-height: calc(100vh - 62px); }
+
+  /* LEFT PANEL */
+  .left { background: var(--surface); padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; overflow-y: auto; }
+  .section-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-family: 'DM Mono', monospace; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); margin-bottom: 0.25rem; }
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field label { font-size: 0.72rem; color: var(--dim); font-weight: 500; }
+  select, input[type=text] { background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.78rem; padding: 0.55rem 0.75rem; outline: none; transition: border-color 0.2s; width: 100%; appearance: none; -webkit-appearance: none; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b72' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; }
+  select:focus, input:focus { border-color: var(--accent); }
+
+  .run-btn { background: var(--accent); color: var(--bg); border: none; padding: 0.85rem; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.15em; cursor: pointer; width: 100%; transition: opacity 0.2s; font-weight: 700; }
+  .run-btn:hover { opacity: 0.85; }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* RIGHT PANEL */
+  .right { background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
+  .right-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .right-title { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* JOURNEY CANVAS */
+  .journey-area { flex: 1; padding: 1.5rem; overflow-y: auto; }
+  .journey-empty { color: var(--muted); font-size: 0.75rem; text-align: center; padding: 5rem 2rem; font-style: italic; line-height: 1.9; }
+
+  /* Journey steps */
+  .journey-flow { display: flex; flex-direction: column; gap: 0; }
+  .journey-step {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 0;
+    animation: fadeUp 0.4s ease forwards;
+    opacity: 0;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  .step-spine { display: flex; flex-direction: column; align-items: center; }
+  .step-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    z-index: 1;
+    border: 2px solid;
+  }
+  .step-line { flex: 1; width: 2px; background: var(--border); margin: 2px 0; min-height: 20px; }
+  .step-line.last { display: none; }
+
+  .step-content {
+    padding: 0 0 1.5rem 1rem;
+  }
+  .step-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; margin-top: 4px; }
+  .step-type { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; font-family: 'DM Mono', monospace; padding: 0.15rem 0.5rem; border: 1px solid; }
+  .step-title { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+
+  .step-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .step-field-label { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 0.25rem; }
+  .step-field-value { font-size: 0.75rem; color: var(--dim); line-height: 1.7; }
+  .step-message-box { background: var(--surface2); border: 1px solid var(--border); border-left: 2px solid; padding: 0.65rem 0.75rem; font-size: 0.72rem; color: var(--text); line-height: 1.7; font-style: italic; }
+  .step-metrics { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .metric-chip { padding: 0.2rem 0.6rem; font-size: 0.62rem; font-family: 'DM Mono', monospace; background: var(--bg); border: 1px solid var(--border); color: var(--dim); }
+
+  /* App install step (final) */
+  .install-step { background: var(--surface); border: 1px solid; padding: 1.25rem; text-align: center; }
+  .install-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .install-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+  .install-desc { font-size: 0.72rem; color: var(--dim); line-height: 1.7; }
+
+  /* Metrics summary bar */
+  .metrics-bar { background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); flex-shrink: 0; }
+  .metric-card { background: var(--surface); padding: 0.85rem 1.25rem; }
+  .metric-label { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 0.25rem; }
+  .metric-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; line-height: 1; color: var(--accent); }
+
+  /* AI output */
+  .ai-section { background: var(--surface); border-top: 1px solid var(--border); padding: 1.25rem 1.5rem; }
+  .ai-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .ai-title { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-family: 'DM Mono', monospace; }
+  .ai-badge { font-size: 0.55rem; padding: 0.15rem 0.5rem; background: rgba(0,205,219,0.1); border: 1px solid rgba(0,205,219,0.3); color: var(--accent); font-family: 'DM Mono', monospace; }
+  .ai-output { font-size: 0.75rem; color: var(--dim); line-height: 1.8; }
+  .ai-bullet { display: flex; gap: 0.5rem; margin-bottom: 0.4rem; }
+  .ai-num { font-family: 'Bebas Neue', sans-serif; font-size: 0.9rem; color: var(--accent); flex-shrink: 0; line-height: 1.4; }
+
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) { .main { grid-template-columns: 1fr; } .metrics-bar { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <div class="logo">[ JF ]</div>
+    <div>
+      <div class="title-main">Web-to-App Journey Mapper</div>
+      <div class="title-sub">App Acquisition · Mobile Growth · Conversion Strategy</div>
+    </div>
+  </div>
+  <span class="badge">App Growth Tool</span>
+</div>
+
+<div class="main">
+  <div class="left">
+    <div>
+      <div class="section-label">// User Persona</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="field">
+          <label>Who is this user?</label>
+          <select id="persona">
+            <option value="new">New Visitor — First time on site</option>
+            <option value="returning">Returning Customer — Has purchased before</option>
+            <option value="loyalty">Loyalty Member — Active rewards user</option>
+            <option value="cart">Cart Abandoner — Left without buying</option>
+            <option value="browser">Casual Browser — Researching, not buying</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Entry Point</label>
+          <select id="entryPoint">
+            <option value="homepage">Homepage</option>
+            <option value="pdp">Product Detail Page (PDP)</option>
+            <option value="cart">Cart / Checkout</option>
+            <option value="search">Search Results</option>
+            <option value="email">Email Click-through</option>
+            <option value="paid">Paid Ad Landing Page</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Device</label>
+          <select id="device">
+            <option value="mobile">Mobile Web (primary target)</option>
+            <option value="desktop">Desktop Web</option>
+            <option value="tablet">Tablet</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">// App & Incentive Config</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="field">
+          <label>App Category</label>
+          <select id="appCategory">
+            <option value="ecommerce">eCommerce / Shopping</option>
+            <option value="casino">Online Casino Gaming</option>
+            <option value="beauty">Beauty & Personal Care</option>
+            <option value="travel">Travel & Hospitality</option>
+            <option value="fitness">Health & Fitness</option>
+            <option value="food">Food & Delivery</option>
+            <option value="finance">Finance & Banking</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Primary Install Incentive</label>
+          <select id="incentive">
+            <option value="discount">First in-app purchase discount</option>
+            <option value="points">Bonus loyalty points on install</option>
+            <option value="exclusive">Exclusive app-only content / deals</option>
+            <option value="speed">Faster checkout / saved preferences</option>
+            <option value="none">No incentive — feature-led</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Current Web-to-App CVR (if known)</label>
+          <input type="text" id="currentCvr" placeholder="e.g. 2.1% or unknown" />
+        </div>
+      </div>
+    </div>
+
+    <button class="run-btn" id="runBtn" onclick="generateJourney()">Map the Journey →</button>
+  </div>
+
+  <div class="right">
+    <div class="right-header">
+      <span class="right-title">// Web-to-App Conversion Journey</span>
+      <span id="journeyLabel" style="font-size:0.6rem;color:var(--muted);font-family:'DM Mono',monospace;">Configure and map</span>
+    </div>
+
+    <div class="journey-area" id="journeyArea">
+      <div class="journey-empty">
+        Select a user persona and entry point, then click "Map the Journey" to generate a step-by-step web-to-app conversion flow with messaging, touchpoints, and success metrics.
+      </div>
+    </div>
+
+    <div class="metrics-bar" id="metricsBar" style="display:none;">
+      <div class="metric-card"><div class="metric-label">Journey Steps</div><div class="metric-val" id="mSteps" style="color:var(--accent);">—</div></div>
+      <div class="metric-card"><div class="metric-label">Key Touchpoints</div><div class="metric-val" id="mTouchpoints" style="color:var(--purple);">—</div></div>
+      <div class="metric-card"><div class="metric-label">Est. CVR Lift</div><div class="metric-val" id="mLift" style="color:var(--emerald);">—</div></div>
+      <div class="metric-card"><div class="metric-label">Time to Convert</div><div class="metric-val" id="mTime" style="color:var(--amber);">—</div></div>
+    </div>
+
+    <div class="ai-section" id="aiSection" style="display:none;">
+      <div class="ai-header">
+        <span class="ai-title">// AI Strategy Insights</span>
+        <span class="ai-badge">Claude · Generated</span>
+      </div>
+      <div class="ai-output" id="aiOutput"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WORKER = 'https://claude-proxy.jasoncharlesfrye.workers.dev';
+
+const STEP_COLORS = {
+  web:      { dot: '#00CDDB', type: 'var(--accent)',  label: 'Web Touchpoint' },
+  prompt:   { dot: '#8B5CF6', type: 'var(--purple)',  label: 'App Prompt' },
+  store:    { dot: '#F59E0B', type: 'var(--amber)',   label: 'App Store' },
+  install:  { dot: '#10B981', type: 'var(--emerald)', label: 'Install & Onboard' },
+  retain:   { dot: '#D4718E', type: '#D4718E',        label: 'Retention Hook' },
+};
+
+async function generateJourney() {
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.textContent = 'Mapping...';
+
+  const persona = document.getElementById('persona').value;
+  const entry = document.getElementById('entryPoint').value;
+  const device = document.getElementById('device').value;
+  const category = document.getElementById('appCategory').value;
+  const incentive = document.getElementById('incentive').value;
+  const cvr = document.getElementById('currentCvr').value || 'unknown';
+
+  const personaLabels = { new: 'New Visitor', returning: 'Returning Customer', loyalty: 'Loyalty Member', cart: 'Cart Abandoner', browser: 'Casual Browser' };
+  const entryLabels = { homepage: 'Homepage', pdp: 'Product Detail Page', cart: 'Cart / Checkout', search: 'Search Results', email: 'Email Click-through', paid: 'Paid Ad Landing Page' };
+  const incentiveLabels = { discount: 'first in-app purchase discount', points: 'bonus loyalty points on install', exclusive: 'exclusive app-only content/deals', speed: 'faster checkout / saved preferences', none: 'no incentive — feature-led' };
+
+  document.getElementById('journeyLabel').textContent = `${personaLabels[persona]} · ${entryLabels[entry]}`;
+  document.getElementById('journeyArea').innerHTML = '<div class="journey-empty"><span class="spin"></span> Generating journey map...</div>';
+  document.getElementById('metricsBar').style.display = 'none';
+  document.getElementById('aiSection').style.display = 'none';
+
+  const prompt = `You are a mobile growth strategist. Generate a web-to-app conversion journey.
+User: ${personaLabels[persona]} | Entry: ${entryLabels[entry]} | Device: ${device} | App: ${category} | Incentive: ${incentiveLabels[incentive]} | CVR: ${cvr}
+
+Reply using ONLY these exact labels, one per line, no extra text:
+TITLE: journey title here
+CVR_LIFT: +35-55%
+TIME: 3-7 minutes
+TOP_RISK: single sentence
+QUICK_WIN: single sentence
+INSIGHT_1: single sentence
+INSIGHT_2: single sentence
+INSIGHT_3: single sentence
+STEP_1_TYPE: web
+STEP_1_TITLE: title
+STEP_1_CHANNEL: channel name
+STEP_1_USER: what user does
+STEP_1_BRAND: what brand does
+STEP_1_MESSAGE: example copy text
+STEP_1_METRIC: key metric
+STEP_1_RISK: dropoff reason
+STEP_1_OPT: optimization tactic
+STEP_2_TYPE: prompt
+STEP_2_TITLE: title
+STEP_2_CHANNEL: channel name
+STEP_2_USER: what user does
+STEP_2_BRAND: what brand does
+STEP_2_MESSAGE: example copy text
+STEP_2_METRIC: key metric
+STEP_2_RISK: dropoff reason
+STEP_2_OPT: optimization tactic
+STEP_3_TYPE: store
+STEP_3_TITLE: title
+STEP_3_CHANNEL: channel name
+STEP_3_USER: what user does
+STEP_3_BRAND: what brand does
+STEP_3_MESSAGE: example copy text
+STEP_3_METRIC: key metric
+STEP_3_RISK: dropoff reason
+STEP_3_OPT: optimization tactic
+STEP_4_TYPE: install
+STEP_4_TITLE: title
+STEP_4_CHANNEL: channel name
+STEP_4_USER: what user does
+STEP_4_BRAND: what brand does
+STEP_4_MESSAGE: example copy text
+STEP_4_METRIC: key metric
+STEP_4_RISK: dropoff reason
+STEP_4_OPT: optimization tactic
+STEP_5_TYPE: retain
+STEP_5_TITLE: title
+STEP_5_CHANNEL: channel name
+STEP_5_USER: what user does
+STEP_5_BRAND: what brand does
+STEP_5_MESSAGE: example copy text
+STEP_5_METRIC: key metric
+STEP_5_RISK: dropoff reason
+STEP_5_OPT: optimization tactic`;
+
+  try {
+    const res = await fetch(WORKER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1200, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'API error');
+    const text = data.content.map(b => b.text || '').join('').trim();
+
+    function val(label) {
+      const m = text.match(new RegExp(label + ':\\s*(.+)'));
+      return m ? m[1].trim() : '';
+    }
+    function stepObj(n) {
+      return { stepType: val('STEP_'+n+'_TYPE'), title: val('STEP_'+n+'_TITLE'),
+        channel: val('STEP_'+n+'_CHANNEL'), userAction: val('STEP_'+n+'_USER'),
+        brandAction: val('STEP_'+n+'_BRAND'), messageExample: val('STEP_'+n+'_MESSAGE'),
+        successMetric: val('STEP_'+n+'_METRIC'), dropoffRisk: val('STEP_'+n+'_RISK'),
+        optimization: val('STEP_'+n+'_OPT') };
+    }
+    const journey = {
+      journeyTitle: val('TITLE'), estimatedCvrLift: val('CVR_LIFT'),
+      timeToConvert: val('TIME'), topRisk: val('TOP_RISK'), quickWin: val('QUICK_WIN'),
+      keyInsights: [val('INSIGHT_1'), val('INSIGHT_2'), val('INSIGHT_3')].filter(Boolean),
+      steps: [1,2,3,4,5].map(stepObj).filter(s => s.title)
+    };
+    if (!journey.steps.length) throw new Error('Could not parse response. Please try again.');
+    renderJourney(journey);
+  } catch (err) {
+    document.getElementById('journeyArea').innerHTML = `<div style="color:var(--red);padding:2rem;font-size:0.75rem;">Error: ${escHtml(err.message)}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Map the Journey →';
+}
+
+function renderJourney(j) {
+  const area = document.getElementById('journeyArea');
+  area.innerHTML = '';
+
+  const flow = document.createElement('div');
+  flow.className = 'journey-flow';
+
+  j.steps.forEach((step, i) => {
+    const colors = STEP_COLORS[step.stepType] || STEP_COLORS.web;
+    const isLast = i === j.steps.length - 1;
+    const delay = i * 0.12;
+
+    const stepEl = document.createElement('div');
+    stepEl.className = 'journey-step';
+    stepEl.style.animationDelay = delay + 's';
+
+    stepEl.innerHTML = `
+      <div class="step-spine">
+        <div class="step-dot" style="background:${colors.dot}22;border-color:${colors.dot};color:${colors.dot};">${i + 1}</div>
+        <div class="step-line ${isLast ? 'last' : ''}"></div>
+      </div>
+      <div class="step-content">
+        <div class="step-header">
+          <span class="step-type" style="border-color:${colors.dot};color:${colors.dot};">${escHtml(colors.label)}</span>
+          <span class="step-title">${escHtml(step.title)}</span>
+        </div>
+        <div class="step-body">
+          <div style="font-size:0.62rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:0.5rem;">${escHtml(step.channel || '')}</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div>
+              <div class="step-field-label">User Action</div>
+              <div class="step-field-value">${escHtml(step.userAction)}</div>
+            </div>
+            <div>
+              <div class="step-field-label">Brand Action</div>
+              <div class="step-field-value">${escHtml(step.brandAction)}</div>
+            </div>
+          </div>
+
+          ${step.messageExample ? `
+          <div>
+            <div class="step-field-label">Message / Copy Example</div>
+            <div class="step-message-box" style="border-left-color:${colors.dot};">"${escHtml(step.messageExample)}"</div>
+          </div>` : ''}
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div>
+              <div class="step-field-label">✓ Success Metric</div>
+              <div class="step-field-value" style="color:var(--emerald);">${escHtml(step.successMetric)}</div>
+            </div>
+            <div>
+              <div class="step-field-label">⚠ Drop-off Risk</div>
+              <div class="step-field-value" style="color:var(--amber);">${escHtml(step.dropoffRisk)}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="step-field-label">💡 Optimization Tactic</div>
+            <div class="step-field-value" style="color:var(--accent2);">${escHtml(step.optimization)}</div>
+          </div>
+        </div>
+      </div>`;
+
+    flow.appendChild(stepEl);
+  });
+
+  area.appendChild(flow);
+
+  // Metrics bar
+  document.getElementById('mSteps').textContent = j.steps.length;
+  document.getElementById('mTouchpoints').textContent = j.steps.filter(s => s.stepType !== 'install').length;
+  document.getElementById('mLift').textContent = j.estimatedCvrLift || '—';
+  document.getElementById('mTime').textContent = j.timeToConvert || '—';
+  document.getElementById('metricsBar').style.display = 'grid';
+
+  // AI insights
+  const aiSection = document.getElementById('aiSection');
+  const aiOutput = document.getElementById('aiOutput');
+  aiSection.style.display = 'block';
+
+  let html = '';
+  if (j.keyInsights) {
+    j.keyInsights.forEach((ins, i) => {
+      html += `<div class="ai-bullet"><span class="ai-num">${i+1}</span><span>${escHtml(ins)}</span></div>`;
+    });
+  }
+  if (j.topRisk) html += `<div style="margin-top:0.5rem;padding:0.5rem 0.75rem;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-left:2px solid var(--red);font-size:0.72rem;color:#fca5a5;"><strong style="font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--red);font-family:'DM Mono',monospace;">Top Risk</strong><br>${escHtml(j.topRisk)}</div>`;
+  if (j.quickWin) html += `<div style="margin-top:0.4rem;padding:0.5rem 0.75rem;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-left:2px solid var(--emerald);font-size:0.72rem;color:#6ee7b7;"><strong style="font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--emerald);font-family:'DM Mono',monospace;">Quick Win</strong><br>${escHtml(j.quickWin)}</div>`;
+  aiOutput.innerHTML = html;
+}
+
+function escHtml(s) { const d = document.createElement('div'); d.textContent = String(s||''); return d.innerHTML; }
+</script>
+</body>
+</html>
