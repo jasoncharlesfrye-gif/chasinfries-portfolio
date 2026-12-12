@@ -580,7 +580,8 @@ function extractPDP(html) {
   }
 
   // 2) title fallbacks, meta tags
-  const h1 = doc.querySelector('h1');
+  // pages can hold several h1s (hidden dialogs, promo terms): skip obvious non-product ones
+  const h1 = [...doc.querySelectorAll('h1')].find(h => h.textContent.trim().length > 2 && !/terms|conditions|cookie|privacy|menu|search|sign in|cart|\bbag\b/i.test(h.textContent)) || doc.querySelector('h1');
   set('title', h1 && h1.textContent, 'page heading');
   set('title', meta('meta[property="og:title"]'), 'meta tags');
   set('title', doc.title, 'page title');
@@ -630,17 +631,20 @@ function extractPDP(html) {
   const ingVal = found.ingredients ? found.ingredients.value : '';
   const BAD = /cookie|privacy|©|copyright|subscribe|sign up|shipping|returns|terms|log ?in|add to (?:bag|cart)|liability|warrant|disclaimer|governing law|personal information|\bshall\b|\bherein\b|you agree|consent/i;
   const summaryLine = lines.find(l => /^what it (?:is|does)\s*:/i.test(l) && l.length >= 40);
-  // the real description sits near the product title, so look there first (avoids legal text and footers)
-  const h1txt = h1 ? h1.textContent.replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 40) : '';
-  const ti = h1txt ? lines.findIndex(l => l.toLowerCase().includes(h1txt)) : -1;
-  const pickLine = pool => pool.filter(l => l.length >= 80 && l.length <= 1500 && !BAD.test(l) && !/^(?:ingredients?|how to use|directions|what else|clinical|ingredient callouts|highlighted|suggested|about )/i.test(l) && l !== ingVal && (l.match(/,/g) || []).length < 12).sort((a, b) => b.length - a.length)[0];
-  const bestLine = summaryLine || (ti >= 0 && pickLine(lines.slice(ti, ti + 120))) || pickLine(lines);
+  // the real description names the product and sits near it; legal text and footers do not
+  const nameKey = (found.title ? found.title.value : '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 30);
+  const ti = nameKey.length > 8 ? lines.findIndex(l => l.toLowerCase().includes(nameKey)) : -1;
+  const okLine = l => l.length >= 80 && l.length <= 1500 && !BAD.test(l) && !/^(?:ingredients?|how to use|directions|what else|clinical|ingredient callouts|highlighted|suggested|about |our formulations)/i.test(l) && l !== ingVal && (l.match(/,/g) || []).length < 12;
+  const namedLine = nameKey.length > 8 ? lines.find(l => okLine(l) && !l.endsWith('?') && l.toLowerCase().includes(nameKey)) : null;
+  const pickLine = pool => pool.filter(okLine).sort((a, b) => b.length - a.length)[0];
+  const bestLine = summaryLine || namedLine || (ti >= 0 && pickLine(lines.slice(ti, ti + 150))) || pickLine(lines);
+  const nearTitle = ti >= 0 ? lines.slice(ti, ti + 150) : lines;
   const boiler = found.description && /^shop\b|\bat (?:sephora|ulta|amazon|target|walmart|nordstrom)\b/i.test(found.description.value);
   if (bestLine && (!found.description || boiler || (found.description.value.length < 100 && bestLine.length > found.description.value.length))) {
     delete found.description;
     set('description', bestLine.replace(/^(?:what it is|what it does)\s*:\s*/i, ''), 'page text');
   }
-  if (!found.size) { const m = (found.title ? found.title.value : '').match(SIZE_RE) || lines.slice(0, 250).join('\n').match(SIZE_RE); if (m) set('size', m[0], 'page text'); }
+  if (!found.size) { const m = (found.title ? found.title.value : '').match(SIZE_RE) || nearTitle.join('\n').match(SIZE_RE); if (m) set('size', m[0], 'page text'); }
   if (!found.price) { const m = lines.slice(0, 200).join('\n').match(/[$£€]\s?\d{1,4}(?:[.,]\d{2})?/); if (m) set('price', m[0], 'page text'); }
   if (!found.skin_type && /\ball skin types\b/i.test(text)) set('skin_type', 'All skin types', 'page text');
   if (!found.finish) { const m = text.match(/\b(semi-matte|matte|dewy|satin|natural|radiant|glossy|luminous|sheer)\s+finish\b/i); if (m) set('finish', m[1], 'page text'); }
