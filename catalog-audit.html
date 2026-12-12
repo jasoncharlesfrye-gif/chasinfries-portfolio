@@ -189,6 +189,11 @@
             <input type="url" id="pdpUrl" placeholder="https://brand.com/products/..." autocomplete="off" spellcheck="false">
           </div>
           <button class="run-btn" id="pdpBtn" onclick="runPageAudit('url')">Audit This Page →</button>
+          <div class="hint">Try a real page:</div>
+          <div style="display:flex;flex-direction:column;gap:0.4rem;">
+            <button class="chip" onclick="fillUrl('https://www.ulta.com/p/toleriane-double-repair-face-moisturizer-with-niacinamide-xlsImpprod16011007')">Ulta · La Roche-Posay Toleriane moisturizer</button>
+            <button class="chip" onclick="fillUrl('https://theordinary.com/en-us/niacinamide-10-zinc-1-serum-100436.html')">The Ordinary · Niacinamide 10% + Zinc 1%</button>
+          </div>
           <div class="hint">The page is fetched once, on request, and analyzed in your browser. Pages that include their product details in the HTML work best (most independent brands and Shopify stores). Large retailers often refuse automated requests. If that happens, use the paste option below.</div>
         </div>
       </div>
@@ -373,8 +378,12 @@ function imageCount(raw) {
 
 const SKINCARE_RE = /\b(skin ?care|serum|cream|cleanser|moisturi[sz]er|sunscreen|sun ?screen|spf|lotion|toner|mask|balm|oil|exfoliant|exfoliator|retinol|essence|mist|wash|scrub|treatment|eye|gel|shampoo|conditioner|hair|body|face)\b/i;
 function kindOf(p) {
+  // title and category decide first; the description is only a fallback (it may mention "foundation" on a moisturizer)
   const s = `${p.category || ''} ${p.title || ''}`;
-  return MAKEUP_RE.test(s) ? 'makeup' : SKINCARE_RE.test(s) ? 'skincare' : 'general';
+  if (MAKEUP_RE.test(s)) return 'makeup';
+  if (SKINCARE_RE.test(s)) return 'skincare';
+  const d = String(p.description || '').slice(0, 300);
+  return MAKEUP_RE.test(d) ? 'makeup' : SKINCARE_RE.test(d) ? 'skincare' : 'general';
 }
 
 function scoreProduct(p) {
@@ -463,6 +472,8 @@ function withNeeds(s) { return escHtml(s).replace(/\[NEEDS:([^\]]*)\]/g, '<span 
 let audit = null;
 let pdp = null;
 let lastReport = '';
+
+function fillUrl(u) { document.getElementById('pdpUrl').value = u; document.getElementById('pdpUrl').focus(); }
 
 // ── MODE SWITCH + BOOKMARKLET ──
 function setMode(m) {
@@ -617,9 +628,13 @@ function extractPDP(html) {
   // 5) fallbacks from free text
   const text = lines.join('\n');
   const ingVal = found.ingredients ? found.ingredients.value : '';
-  const BAD = /cookie|privacy|©|copyright|subscribe|sign up|shipping|returns|terms|log ?in|add to (?:bag|cart)/i;
+  const BAD = /cookie|privacy|©|copyright|subscribe|sign up|shipping|returns|terms|log ?in|add to (?:bag|cart)|liability|warrant|disclaimer|governing law|personal information|\bshall\b|\bherein\b|you agree|consent/i;
   const summaryLine = lines.find(l => /^what it (?:is|does)\s*:/i.test(l) && l.length >= 40);
-  const bestLine = summaryLine || lines.filter(l => l.length >= 80 && l.length <= 1500 && !BAD.test(l) && !/^(?:ingredients?|how to use|directions|what else|clinical|ingredient callouts|highlighted|suggested|about )/i.test(l) && l !== ingVal && (l.match(/,/g) || []).length < 12).sort((a, b) => b.length - a.length)[0];
+  // the real description sits near the product title, so look there first (avoids legal text and footers)
+  const h1txt = h1 ? h1.textContent.replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 40) : '';
+  const ti = h1txt ? lines.findIndex(l => l.toLowerCase().includes(h1txt)) : -1;
+  const pickLine = pool => pool.filter(l => l.length >= 80 && l.length <= 1500 && !BAD.test(l) && !/^(?:ingredients?|how to use|directions|what else|clinical|ingredient callouts|highlighted|suggested|about )/i.test(l) && l !== ingVal && (l.match(/,/g) || []).length < 12).sort((a, b) => b.length - a.length)[0];
+  const bestLine = summaryLine || (ti >= 0 && pickLine(lines.slice(ti, ti + 120))) || pickLine(lines);
   const boiler = found.description && /^shop\b|\bat (?:sephora|ulta|amazon|target|walmart|nordstrom)\b/i.test(found.description.value);
   if (bestLine && (!found.description || boiler || (found.description.value.length < 100 && bestLine.length > found.description.value.length))) {
     delete found.description;
