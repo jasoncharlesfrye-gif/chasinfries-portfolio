@@ -535,6 +535,7 @@ function extractPDP(html) {
     if (f === 'size') s = s.replace(/new$/i, '').trim();
     s = s.slice(0, FIELD_CAP[f] || 400);
     if (!s) return;
+    if (s.length < 45 && /^(?:read|see|view|show|click|learn|tap)\b/i.test(s)) return; // link text, not content
     // an ingredient list (many commas) beats a marketing blurb that happened to be found first
     if (found[f] && !(f === 'ingredients' && !isInci(found[f].value) && isInci(s))) return;
     found[f] = { value: s, source: src };
@@ -648,7 +649,7 @@ function extractPDP(html) {
   if (!found.price) { const m = lines.slice(0, 200).join('\n').match(/[$£€]\s?\d{1,4}(?:[.,]\d{2})?/); if (m) set('price', m[0], 'page text'); }
   if (!found.skin_type && /\ball skin types\b/i.test(text)) set('skin_type', 'All skin types', 'page text');
   if (!found.finish) { const m = text.match(/\b(semi-matte|matte|dewy|satin|natural|radiant|glossy|luminous|sheer)\s+finish\b/i); if (m) set('finish', m[1], 'page text'); }
-  if (!found.shade) { const n = doc.querySelectorAll('[class*="swatch" i],[data-shade],[data-color],input[name*="shade" i],input[name*="color" i],input[name*="colour" i]').length; if (n >= 2) set('shade', `${n} shade options detected`, 'page markup'); }
+  if (!found.shade) { const n = doc.querySelectorAll('[class*="swatch" i],[data-shade],[data-color],input[name*="shade" i],input[name*="color" i],input[name*="colour" i]').length; if (n >= 2) set('shade', 'Shade selector detected (individual shade names not read)', 'page markup'); }
   if (!found.ingredients && found.ingredients_key) found.ingredients = Object.assign({}, found.ingredients_key, { note: 'key or active ingredients only' });
   delete found.ingredients_key;
 
